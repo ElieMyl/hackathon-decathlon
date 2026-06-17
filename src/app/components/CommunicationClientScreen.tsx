@@ -1,0 +1,311 @@
+import { useMemo, useState } from "react";
+import { Header, PrimaryButton, SecondaryButton, ScoreGauge, PriceBreakdown, DiagnosticData, calculateScore, DecathlonLogo, categorieLabels, ageLabels, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant } from "./shared";
+import { setClientEmail } from "../../lib/diagnostics";
+
+const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+export function CommunicationClientScreen({
+  data,
+  onUpdate,
+  diagnosticId,
+  onClose,
+  onRestart,
+}: {
+  data: DiagnosticData;
+  onUpdate: (d: Partial<DiagnosticData>) => void;
+  diagnosticId: string | null;
+  onClose: () => void;
+  onRestart: () => void;
+}) {
+  const [emailSent, setEmailSent] = useState(false);
+  const [showQR, setShowQR] = useState(false);
+  const { score, prixRef, coutRemise, prixFinal } = calculateScore(data);
+
+  const composantKeys = Object.keys(data.composants) as (keyof ComposantsState)[];
+  const emailOk = isValidEmail(data.clientEmail);
+
+  const handleEmail = () => {
+    if (!emailOk) return;
+    // Persiste l'email sur le diagnostic (no-op si Supabase non configuré), envoi fictif
+    setClientEmail(diagnosticId, data.clientEmail);
+    setEmailSent(true);
+    setTimeout(() => setEmailSent(false), 3000);
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-[#F4F5F7]">
+      <Header title="Résumé client" onBack={onClose} />
+
+      {/* Client-facing info bar */}
+      <div
+        className="px-4 py-2 text-center"
+        style={{ background: "#FFCD4D", borderBottom: "2px solid #F5C100" }}
+      >
+        <span style={{ fontWeight: 700, fontSize: 13, color: "#101010" }}>
+          📱 Tournez l'écran vers le client
+        </span>
+      </div>
+
+      <div className="flex-1 px-4 py-4 overflow-y-auto space-y-4">
+        {/* Client hero */}
+        <div
+          className="rounded-2xl p-5 text-center"
+          style={{ background: "linear-gradient(135deg, #3643BA 0%, #0082C3 100%)" }}
+        >
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <DecathlonLogo size={64} white />
+            <div>
+              <div style={{ color: "white", fontWeight: 800, fontSize: 18, lineHeight: 1 }}>Decathlon</div>
+              <div style={{ color: "#FFCD4D", fontWeight: 700, fontSize: 11, letterSpacing: "0.08em" }}>
+                SECONDE VIE
+              </div>
+            </div>
+          </div>
+          <div style={{ color: "rgba(255,255,255,0.8)", fontSize: 14, marginBottom: 8 }}>
+            Offre de reprise pour votre vélo
+          </div>
+          <div style={{ color: "white", fontWeight: 800, fontSize: 48, letterSpacing: "-0.04em", lineHeight: 1 }}>
+            {prixFinal} €
+          </div>
+          <div style={{ color: "rgba(255,255,255,0.8)", fontSize: 14, marginTop: 4 }}>
+            bon d'achat Decathlon
+          </div>
+
+          {/* Accept badge */}
+          <div
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 mt-4"
+            style={{ background: "#1FA305", color: "white" }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M20 6L9 17l-5-5" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span style={{ fontWeight: 700, fontSize: 14 }}>Reprise acceptée</span>
+          </div>
+        </div>
+
+        {/* Score + condition */}
+        <div className="grid grid-cols-2 gap-3">
+          <div
+            className="rounded-2xl p-4 flex flex-col items-center"
+            style={{ background: "white", border: "1.5px solid #E0E0E0" }}
+          >
+            <ScoreGauge score={score} />
+          </div>
+          <div
+            className="rounded-2xl p-4 flex flex-col justify-center gap-2"
+            style={{ background: "white", border: "1.5px solid #E0E0E0" }}
+          >
+            <div style={{ fontWeight: 700, fontSize: 12, color: "#6B7280" }}>VOTRE VÉLO</div>
+            <div style={{ fontWeight: 700, fontSize: 16, color: "#101010" }}>
+              {data.categorie ? categorieLabels[data.categorie] : "—"}
+            </div>
+            <div style={{ fontSize: 13, color: "#6B7280" }}>{data.marque}</div>
+            {data.age && (
+              <div
+                className="inline-block rounded-full px-2.5 py-1 mt-1"
+                style={{ background: "#E8EBF8", fontSize: 12, fontWeight: 600, color: "#3643BA" }}
+              >
+                {ageLabels[data.age]}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Price breakdown — transparent */}
+        <PriceBreakdown prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} />
+
+        {/* Condition summary */}
+        <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid #E0E0E0", background: "white" }}>
+          <div className="px-4 py-2.5 border-b border-[#E0E0E0]" style={{ background: "#F4F5F7" }}>
+            <span style={{ fontWeight: 700, fontSize: 14 }}>État de votre vélo</span>
+          </div>
+          <div className="p-4 space-y-2">
+            {data.etatGeneral && (
+              <div className="flex justify-between items-center py-1.5 border-b border-[#F4F5F7]">
+                <span style={{ fontSize: 14, color: "#6B7280" }}>Cadre général</span>
+                <ConditionPill etat={data.etatGeneral} />
+              </div>
+            )}
+            {composantKeys.map((k) => {
+              const val = data.composants[k];
+              if (!val) return null;
+              const color = val === "bon" ? "#1FA305" : val === "reviser" ? "#F5A623" : "#E0301E";
+              const bg = val === "bon" ? "#E8F5E3" : val === "reviser" ? "#FEF3E2" : "#FCECEA";
+              return (
+                <div key={k} className="flex justify-between items-center py-1.5 border-b border-[#F4F5F7] last:border-0">
+                  <span style={{ fontSize: 14, color: "#6B7280" }}>{composantLabels[k]}</span>
+                  <span
+                    className="rounded-full px-2.5 py-0.5"
+                    style={{ background: bg, color, fontWeight: 700, fontSize: 12 }}
+                  >
+                    {composantStatusLabels[val]}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Trust message */}
+        <div
+          className="rounded-2xl p-4"
+          style={{ background: "#E8EBF8", border: "1.5px solid #C5CAE8" }}
+        >
+          <div style={{ fontWeight: 700, fontSize: 14, color: "#3643BA", marginBottom: 6 }}>
+            🔒 Transparent & équitable
+          </div>
+          <p style={{ fontSize: 13, color: "#101010", lineHeight: 1.6 }}>
+            Ce prix est calculé selon une méthode objective : valeur marché du vélo selon son âge, moins les coûts réels de remise en état. Aucune marge cachée — vous voyez le détail complet.
+          </p>
+        </div>
+
+        {/* QR code */}
+        {showQR && (
+          <div
+            className="rounded-2xl p-6 flex flex-col items-center gap-3"
+            style={{ background: "white", border: "1.5px solid #E0E0E0" }}
+          >
+            <div style={{ fontWeight: 700, fontSize: 14, color: "#101010" }}>
+              Scannez pour garder un résumé
+            </div>
+            <QRCodeMock />
+            <div style={{ fontSize: 12, color: "#6B7280", textAlign: "center" }}>
+              Ce QR code vous permet de retrouver votre estimation sur decathlon.fr
+            </div>
+          </div>
+        )}
+
+        <div className="h-4" />
+      </div>
+
+      {/* Actions */}
+      <div className="px-4 pb-8 pt-4 border-t border-[#E0E0E0] bg-[#F4F5F7] space-y-3">
+        {/* Email client */}
+        <div>
+          <label style={{ fontWeight: 700, fontSize: 14, color: "#101010", display: "block", marginBottom: 6 }}>
+            E-mail du client
+          </label>
+          <input
+            type="email"
+            value={data.clientEmail}
+            onChange={(e) => onUpdate({ clientEmail: e.target.value })}
+            placeholder="client@email.com"
+            className="w-full rounded-xl px-4 py-3.5 outline-none transition-all"
+            style={{
+              background: "white",
+              border: `2px solid ${data.clientEmail ? (emailOk ? "#1FA305" : "#E0301E") : "#E0E0E0"}`,
+              fontSize: 16,
+              color: "#101010",
+              minHeight: 52,
+            }}
+          />
+          {data.clientEmail !== "" && !emailOk && (
+            <span style={{ fontSize: 12, color: "#E0301E", fontWeight: 600 }}>Adresse e-mail invalide</span>
+          )}
+        </div>
+        <PrimaryButton onClick={handleEmail} disabled={!emailOk}>
+          {emailSent ? (
+            <>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M20 6L9 17l-5-5" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+              Envoyé !
+            </>
+          ) : (
+            <>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M3 8l9 6 9-6M3 8v10a2 2 0 002 2h14a2 2 0 002-2V8M3 8a2 2 0 012-2h14a2 2 0 012 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              Envoyer par e-mail au client
+            </>
+          )}
+        </PrimaryButton>
+        <button
+          onClick={() => setShowQR(!showQR)}
+          className="w-full flex items-center justify-center gap-2 rounded-xl py-4 px-6 transition-all active:scale-98"
+          style={{
+            background: showQR ? "#E8EBF8" : "white",
+            border: "2px solid #3643BA",
+            color: "#3643BA",
+            fontWeight: 600,
+            fontSize: 17,
+            minHeight: 56,
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="7" height="7" stroke="currentColor" strokeWidth="2" fill="none" />
+            <rect x="14" y="3" width="7" height="7" stroke="currentColor" strokeWidth="2" fill="none" />
+            <rect x="3" y="14" width="7" height="7" stroke="currentColor" strokeWidth="2" fill="none" />
+            <path d="M14 14h3v3M14 18h.01M18 17v3M17 14h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          {showQR ? "Masquer le QR code" : "Afficher le QR code"}
+        </button>
+        <button
+          onClick={onRestart}
+          className="w-full text-center py-2"
+          style={{ fontSize: 14, fontWeight: 500, color: "#6B7280" }}
+        >
+          Nouveau diagnostic →
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ConditionPill({ etat }: { etat: string }) {
+  const cfg: Record<string, { color: string; bg: string; label: string }> = {
+    bon: { color: "#1FA305", bg: "#E8F5E3", label: "Bon état" },
+    usure: { color: "#F5A623", bg: "#FEF3E2", label: "Usure visible" },
+    endommage: { color: "#E0301E", bg: "#FCECEA", label: "Endommagé" },
+  };
+  const c = cfg[etat] ?? cfg.bon;
+  return (
+    <span
+      className="rounded-full px-2.5 py-0.5"
+      style={{ background: c.bg, color: c.color, fontWeight: 700, fontSize: 12 }}
+    >
+      {c.label}
+    </span>
+  );
+}
+
+function QRCodeMock() {
+  // Motif figé une fois pour toutes : évite de régénérer un QR différent à chaque rendu.
+  const cells = useMemo<boolean[][]>(
+    () =>
+      Array.from({ length: 21 }, (_, r) =>
+        Array.from({ length: 21 }, (_, c) => {
+          if (r < 7 && c < 7) return true;
+          if (r < 7 && c > 13) return true;
+          if (r > 13 && c < 7) return true;
+          // Pseudo-aléatoire déterministe basé sur la position (pas de Math.random au rendu).
+          return ((r * 31 + c * 17 + r * c) % 7) > 2;
+        })
+      ),
+    [],
+  );
+  return (
+    <div
+      className="rounded-xl p-3"
+      style={{ background: "white", border: "1.5px solid #E0E0E0", display: "inline-block" }}
+    >
+      <svg width="120" height="120" viewBox="0 0 21 21">
+        {cells.map((row, r) =>
+          row.map(
+            (cell, c) =>
+              cell && (
+                <rect
+                  key={`${r}-${c}`}
+                  x={c}
+                  y={r}
+                  width="1"
+                  height="1"
+                  fill="#101010"
+                />
+              )
+          )
+        )}
+      </svg>
+    </div>
+  );
+}

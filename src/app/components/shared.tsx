@@ -1,0 +1,450 @@
+import { useState } from "react";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+export type Screen =
+  | "accueil"
+  | "categorie"
+  | "infos"
+  | "diag-etat"
+  | "diag-composants"
+  | "recap"
+  | "resultat-accepte"
+  | "resultat-refus"
+  | "communication";
+
+export type Categorie = "ville" | "vtt" | "enfant" | "route" | "electrique";
+export type ConditionEtat = "bon" | "usure" | "endommage";
+export type ConditionComposant = "bon" | "reviser" | "remplacer";
+
+export interface ComposantsState {
+  freins: ConditionComposant | null;
+  pneus: ConditionComposant | null;
+  transmission: ConditionComposant | null;
+  roues: ConditionComposant | null;
+  direction: ConditionComposant | null;
+}
+
+export interface DiagnosticData {
+  vendeur: string;
+  categorie: Categorie | null;
+  marque: string;
+  modele: string;
+  age: string;
+  prixAchat: string;
+  etatGeneral: ConditionEtat | null;
+  composants: ComposantsState;
+  photoUrl: string;
+  clientEmail: string;
+}
+
+export const defaultDiagnostic: DiagnosticData = {
+  vendeur: "",
+  categorie: null,
+  marque: "",
+  modele: "",
+  age: "",
+  prixAchat: "",
+  etatGeneral: null,
+  composants: {
+    freins: null,
+    pneus: null,
+    transmission: null,
+    roues: null,
+    direction: null,
+  },
+  photoUrl: "",
+  clientEmail: "",
+};
+
+// ─── Score calculation ─────────────────────────────────────────────────────────
+
+export function calculateScore(data: DiagnosticData): {
+  score: number;
+  prixRef: number;
+  coutRemise: number;
+  prixFinal: number;
+  accepted: boolean;
+  reasons: string[];
+} {
+  const prix = parseFloat(data.prixAchat) || 300;
+  const ageMap: Record<string, number> = {
+    "moins-1": 0.72,
+    "1-3": 0.58,
+    "3-5": 0.44,
+    "5-10": 0.32,
+    "plus-10": 0.18,
+  };
+  const ageFactor = ageMap[data.age] ?? 0.44;
+  const prixRef = Math.round(prix * ageFactor);
+
+  const etatMap: Record<ConditionEtat, number> = { bon: 0, usure: 15, endommage: 45 };
+  const compMap: Record<ConditionComposant, number> = { bon: 0, reviser: 10, remplacer: 25 };
+
+  let coutRemise = etatMap[data.etatGeneral ?? "usure"];
+  const composants = data.composants;
+  const compNames = Object.keys(composants) as (keyof ComposantsState)[];
+  for (const k of compNames) {
+    const v = composants[k];
+    if (v) coutRemise += compMap[v];
+  }
+
+  const prixFinal = Math.max(0, prixRef - coutRemise);
+  const reasons: string[] = [];
+  if (data.etatGeneral === "endommage") reasons.push("Cadre endommagé");
+  if (data.composants.freins === "remplacer") reasons.push("Freins à remplacer");
+  if (data.composants.transmission === "remplacer") reasons.push("Transmission à remplacer");
+  if (data.composants.roues === "remplacer") reasons.push("Roues à remplacer");
+
+  const score = Math.max(0, Math.min(100, Math.round(100 - (coutRemise / Math.max(prixRef, 1)) * 100)));
+  const accepted = data.etatGeneral !== "endommage" && prixFinal >= 20;
+
+  return { score, prixRef, coutRemise, prixFinal, accepted, reasons };
+}
+
+// ─── UI Primitives ─────────────────────────────────────────────────────────────
+
+export function PrimaryButton({
+  children,
+  onClick,
+  disabled = false,
+  className = "",
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`w-full flex items-center justify-center gap-2 bg-[#3643BA] text-white rounded-xl py-4 px-6 transition-all active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#2d38a0] ${className}`}
+      style={{ minHeight: 56, fontWeight: 700, fontSize: 17, letterSpacing: "-0.01em" }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function SecondaryButton({
+  children,
+  onClick,
+  className = "",
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center justify-center gap-2 bg-white border-2 border-[#3643BA] text-[#3643BA] rounded-xl py-4 px-6 transition-all active:scale-[0.97] hover:bg-[#f0f1fb] ${className}`}
+      style={{ minHeight: 56, fontWeight: 600, fontSize: 17 }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function GhostButton({
+  children,
+  onClick,
+  className = "",
+}: {
+  children: React.ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`text-[#0082C3] underline-offset-2 hover:underline transition-colors ${className}`}
+      style={{ fontWeight: 500, fontSize: 15 }}
+    >
+      {children}
+    </button>
+  );
+}
+
+// ─── Progress stepper ─────────────────────────────────────────────────────────
+
+export function ProgressStepper({ current, total, label }: { current: number; total: number; label?: string }) {
+  return (
+    <div className="px-4 py-3 bg-white border-b border-[#E0E0E0]">
+      <div className="flex items-center justify-between mb-2">
+        <span style={{ fontSize: 13, fontWeight: 600, color: "#6B7280" }}>
+          {label ?? `Étape ${current} sur ${total}`}
+        </span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#3643BA" }}>
+          {Math.round((current / total) * 100)}%
+        </span>
+      </div>
+      <div className="w-full h-2 bg-[#E0E0E0] rounded-full overflow-hidden">
+        <div
+          className="h-full rounded-full transition-all duration-500"
+          style={{ width: `${(current / total) * 100}%`, background: "linear-gradient(90deg, #3643BA, #0082C3)" }}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ─── Header ──────────────────────────────────────────────────────────────────
+
+export function Header({
+  title,
+  onBack,
+  showBack = true,
+}: {
+  title: string;
+  onBack?: () => void;
+  showBack?: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-3 px-4 py-4 bg-[#3643BA]">
+      {showBack && (
+        <button onClick={onBack} className="text-white/80 hover:text-white transition-colors p-1 -ml-1" aria-label="Retour">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M15 19l-7-7 7-7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
+      <h1 style={{ color: "white", fontWeight: 700, fontSize: 18, letterSpacing: "-0.02em" }} className="flex-1">
+        {title}
+      </h1>
+      <div className="flex items-center justify-center">
+        <DecathlonLogo size={44} white />
+      </div>
+    </div>
+  );
+}
+
+// ─── Decathlon Logo ───────────────────────────────────────────────────────────
+
+export function DecathlonLogo({ size = 32 }: { size?: number; white?: boolean }) {
+  return (
+    <img
+      src="/decathlon-logo.webp"
+      alt="Decathlon"
+      width={size}
+      height={size}
+      style={{ width: size, height: size, objectFit: "contain", display: "block" }}
+    />
+  );
+}
+
+// ─── Status badge ─────────────────────────────────────────────────────────────
+
+type StatusType = "bon" | "reviser" | "remplacer" | "accepte" | "conditionnel" | "refuse";
+
+const statusConfig: Record<StatusType, { bg: string; text: string; border: string; label: string; icon: string }> = {
+  bon: { bg: "#E8F5E3", text: "#1FA305", border: "#1FA305", label: "Bon état", icon: "✓" },
+  reviser: { bg: "#FEF3E2", text: "#F5A623", border: "#F5A623", label: "À réviser", icon: "⚙" },
+  remplacer: { bg: "#FCECEA", text: "#E0301E", border: "#E0301E", label: "À remplacer", icon: "✕" },
+  accepte: { bg: "#E8F5E3", text: "#1FA305", border: "#1FA305", label: "Reprise acceptée", icon: "✓" },
+  conditionnel: { bg: "#FEF3E2", text: "#F5A623", border: "#F5A623", label: "Reprise conditionnelle", icon: "⚙" },
+  refuse: { bg: "#FCECEA", text: "#E0301E", border: "#E0301E", label: "Reprise refusée", icon: "✕" },
+};
+
+export function StatusBadge({ status, large = false }: { status: StatusType; large?: boolean }) {
+  const cfg = statusConfig[status];
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1"
+      style={{
+        background: cfg.bg,
+        color: cfg.text,
+        border: `1.5px solid ${cfg.border}`,
+        fontWeight: 700,
+        fontSize: large ? 16 : 13,
+        padding: large ? "8px 16px" : undefined,
+      }}
+    >
+      <span>{cfg.icon}</span>
+      {cfg.label}
+    </span>
+  );
+}
+
+// ─── 3-state component selector ───────────────────────────────────────────────
+
+export function ThreeStateSelector({
+  value,
+  onChange,
+}: {
+  value: ConditionComposant | null;
+  onChange: (v: ConditionComposant) => void;
+}) {
+  const options: { val: ConditionComposant; label: string; icon: string; active: string; inactive: string; textActive: string }[] = [
+    { val: "bon", label: "Bon", icon: "✓", active: "#1FA305", inactive: "#E0E0E0", textActive: "white" },
+    { val: "reviser", label: "Réviser", icon: "⚙", active: "#F5A623", inactive: "#E0E0E0", textActive: "white" },
+    { val: "remplacer", label: "Remplacer", icon: "✕", active: "#E0301E", inactive: "#E0E0E0", textActive: "white" },
+  ];
+
+  return (
+    <div className="flex gap-2">
+      {options.map((opt) => {
+        const isActive = value === opt.val;
+        return (
+          <button
+            key={opt.val}
+            onClick={() => onChange(opt.val)}
+            className="flex-1 flex flex-col items-center gap-1 rounded-xl py-2.5 transition-all active:scale-95"
+            style={{
+              background: isActive ? opt.active : "#F4F5F7",
+              border: `2px solid ${isActive ? opt.active : "#E0E0E0"}`,
+              color: isActive ? opt.textActive : "#6B7280",
+              minHeight: 56,
+            }}
+          >
+            <span style={{ fontWeight: 700, fontSize: 16 }}>{opt.icon}</span>
+            <span style={{ fontWeight: 600, fontSize: 11 }}>{opt.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Info Tooltip ─────────────────────────────────────────────────────────────
+
+export function InfoTooltip({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative inline-block">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-6 h-6 rounded-full flex items-center justify-center border-2 border-[#0082C3] text-[#0082C3] transition-all hover:bg-[#E8F0FE]"
+        style={{ fontWeight: 700, fontSize: 12, flexShrink: 0 }}
+        aria-label="Information"
+      >
+        i
+      </button>
+      {open && (
+        <div
+          className="absolute left-8 top-0 z-50 rounded-xl p-3 shadow-lg"
+          style={{ background: "#1C2033", color: "white", fontSize: 13, width: 200, fontWeight: 400, lineHeight: 1.5 }}
+        >
+          {text}
+          <button
+            onClick={() => setOpen(false)}
+            className="absolute top-2 right-2 text-white/60 hover:text-white"
+            style={{ fontSize: 16, lineHeight: 1 }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Score gauge ──────────────────────────────────────────────────────────────
+
+export function ScoreGauge({ score }: { score: number }) {
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
+  const dash = (score / 100) * circumference;
+  const color = score >= 70 ? "#1FA305" : score >= 40 ? "#F5A623" : "#E0301E";
+
+  return (
+    <div className="flex flex-col items-center">
+      <svg width="128" height="128" viewBox="0 0 128 128">
+        <circle cx="64" cy="64" r={radius} fill="none" stroke="#E0E0E0" strokeWidth="12" />
+        <circle
+          cx="64"
+          cy="64"
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth="12"
+          strokeDasharray={`${dash} ${circumference - dash}`}
+          strokeDashoffset={circumference / 4}
+          strokeLinecap="round"
+          style={{ transition: "stroke-dasharray 1s ease" }}
+        />
+        <text x="64" y="60" textAnchor="middle" fill="#101010" style={{ fontWeight: 800, fontSize: 28, fontFamily: "Inter" }}>
+          {score}
+        </text>
+        <text x="64" y="78" textAnchor="middle" fill="#6B7280" style={{ fontWeight: 500, fontSize: 12, fontFamily: "Inter" }}>
+          / 100
+        </text>
+      </svg>
+      <span style={{ fontWeight: 600, fontSize: 14, color: "#6B7280", marginTop: -4 }}>Score état</span>
+    </div>
+  );
+}
+
+// ─── Category label helpers ───────────────────────────────────────────────────
+
+export const categorieLabels: Record<Categorie, string> = {
+  ville: "Vélo de ville",
+  vtt: "VTT",
+  enfant: "Vélo enfant",
+  route: "Vélo de route",
+  electrique: "Vélo électrique",
+};
+
+export const ageLabels: Record<string, string> = {
+  "moins-1": "Moins d'1 an",
+  "1-3": "1 à 3 ans",
+  "3-5": "3 à 5 ans",
+  "5-10": "5 à 10 ans",
+  "plus-10": "Plus de 10 ans",
+};
+
+export const etatLabels: Record<ConditionEtat, string> = {
+  bon: "Bon état général",
+  usure: "Usure visible",
+  endommage: "Endommagé",
+};
+
+export const composantLabels: Record<keyof ComposantsState, string> = {
+  freins: "Freins",
+  pneus: "Pneus",
+  transmission: "Transmission / Chaîne",
+  roues: "Roues",
+  direction: "Direction",
+};
+
+export const composantStatusLabels: Record<ConditionComposant, string> = {
+  bon: "Bon état",
+  reviser: "À réviser",
+  remplacer: "À remplacer",
+};
+
+// ─── Price breakdown card ─────────────────────────────────────────────────────
+
+export function PriceBreakdown({
+  prixRef,
+  coutRemise,
+  prixFinal,
+}: {
+  prixRef: number;
+  coutRemise: number;
+  prixFinal: number;
+}) {
+  return (
+    <div className="rounded-2xl overflow-hidden border border-[#E0E0E0] bg-white">
+      <div className="px-4 py-3 bg-[#F4F5F7] border-b border-[#E0E0E0]">
+        <span style={{ fontWeight: 700, fontSize: 14, color: "#101010" }}>Détail du calcul</span>
+      </div>
+      <div className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <span style={{ fontSize: 15, color: "#101010" }}>Prix de référence marché</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: "#101010" }}>{prixRef} €</span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span style={{ fontSize: 15, color: "#E0301E" }}>− Coûts de remise en état</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: "#E0301E" }}>−{coutRemise} €</span>
+        </div>
+        <div className="h-px bg-[#E0E0E0]" />
+        <div className="flex items-center justify-between">
+          <span style={{ fontWeight: 700, fontSize: 17, color: "#101010" }}>Prix proposé</span>
+          <span style={{ fontWeight: 800, fontSize: 22, color: "#3643BA" }}>{prixFinal} €</span>
+        </div>
+      </div>
+    </div>
+  );
+}
