@@ -41,7 +41,9 @@ export function InfosVeloScreen({
   }, [brandId]);
 
   const hasCatalog = brands.length > 0;
-  const isValid = !!data.vendeur && !!data.marque && !!data.age && !!data.prixAchat;
+  const yearNum = parseInt(data.age, 10);
+  const ageValid = !isNaN(yearNum) && yearNum >= 1990 && yearNum <= new Date().getFullYear();
+  const isValid = !!data.vendeur && !!data.marque && ageValid && !!data.prixAchat;
 
   const handleBrand = (id: string) => {
     setBrandId(id);

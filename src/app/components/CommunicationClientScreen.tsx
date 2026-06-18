@@ -22,7 +22,7 @@ export function CommunicationClientScreen({
   const [qrLoading, setQrLoading] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [qrError, setQrError] = useState(false);
-  const { score, prixRef, coutRemise, prixFinal } = calculateScore(data);
+  const { score, prixRef, coutRemise, prixFinal, ageFactor } = calculateScore(data);
 
   const composantKeys = Object.keys(data.composants) as (keyof ComposantsState)[];
   const emailOk = isValidEmail(data.clientEmail);
@@ -141,7 +141,7 @@ export function CommunicationClientScreen({
         </div>
 
         {/* Price breakdown — transparent */}
-        <PriceBreakdown prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} />
+        <PriceBreakdown prixAchat={parseFloat(data.prixAchat) || undefined} ageFactor={ageFactor} prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} />
 
         {/* Condition summary */}
         <div className="rounded-2xl overflow-hidden" style={{ border: "1.5px solid #E0E0E0", background: "white" }}>

@@ -93,6 +93,7 @@ export function calculateScore(data: DiagnosticData): {
   prixRef: number;
   coutRemise: number;
   prixFinal: number;
+  ageFactor: number;
   accepted: boolean;
   blocked: boolean;
   tooOld: boolean;
@@ -116,19 +117,25 @@ export function calculateScore(data: DiagnosticData): {
   }
 
   const prixFinal = Math.max(0, prixRef - coutRemise);
+
+  // Composants à remplacer (libellés lisibles)
+  const compLabel: Record<keyof ComposantsState, string> = {
+    freins: "Freins", pneus: "Pneus", transmission: "Transmission", roues: "Roues", direction: "Direction",
+  };
+  const aRemplacer = compNames.filter((k) => composants[k] === "remplacer");
+
   const reasons: string[] = [];
   if (tooOld) reasons.push("Vélo acheté il y a plus de 5 ans");
   if (data.etatGeneral === "endommage") reasons.push("Cadre endommagé");
-  if (data.composants.freins === "remplacer") reasons.push("Freins à remplacer");
-  if (data.composants.transmission === "remplacer") reasons.push("Transmission à remplacer");
-  if (data.composants.roues === "remplacer") reasons.push("Roues à remplacer");
+  for (const k of aRemplacer) reasons.push(`${compLabel[k]} à remplacer`);
 
   const score = Math.max(0, Math.min(100, Math.round(100 - (coutRemise / Math.max(prixRef, 1)) * 100)));
   // Refus immédiat (non négociable) si cadre endommagé OU vélo trop ancien
   const blocked = data.etatGeneral === "endommage" || tooOld;
-  const accepted = !blocked && prixFinal >= 20;
+  // Reprise conditionnelle si au moins un composant est à remplacer, ou si le prix tombe sous le seuil
+  const accepted = !blocked && aRemplacer.length === 0 && prixFinal >= 20;
 
-  return { score, prixRef, coutRemise, prixFinal, accepted, blocked, tooOld, reasons };
+  return { score, prixRef, coutRemise, prixFinal, ageFactor, accepted, blocked, tooOld, reasons };
 }
 
 // ─── UI Primitives ─────────────────────────────────────────────────────────────
@@ -451,22 +458,39 @@ export const composantStatusLabels: Record<ConditionComposant, string> = {
 // ─── Price breakdown card ─────────────────────────────────────────────────────
 
 export function PriceBreakdown({
+  prixAchat,
+  ageFactor,
   prixRef,
   coutRemise,
   prixFinal,
 }: {
+  prixAchat?: number;
+  ageFactor?: number;
   prixRef: number;
   coutRemise: number;
   prixFinal: number;
 }) {
+  const decote = ageFactor != null ? Math.round((1 - ageFactor) * 100) : null;
   return (
     <div className="rounded-2xl overflow-hidden border border-[#E0E0E0] bg-white">
       <div className="px-4 py-3 bg-[#F4F5F7] border-b border-[#E0E0E0]">
         <span style={{ fontWeight: 700, fontSize: 14, color: "#101010" }}>Détail du calcul</span>
       </div>
       <div className="p-4 space-y-3">
+        {prixAchat != null && (
+          <div className="flex items-center justify-between">
+            <span style={{ fontSize: 15, color: "#101010" }}>Prix d'achat estimé</span>
+            <span style={{ fontWeight: 700, fontSize: 15, color: "#101010" }}>{prixAchat} €</span>
+          </div>
+        )}
+        {decote != null && (
+          <div className="flex items-center justify-between">
+            <span style={{ fontSize: 15, color: "#6B7280" }}>Décote selon l'âge</span>
+            <span style={{ fontWeight: 700, fontSize: 15, color: "#6B7280" }}>−{decote} %</span>
+          </div>
+        )}
         <div className="flex items-center justify-between">
-          <span style={{ fontSize: 15, color: "#101010" }}>Prix de référence marché</span>
+          <span style={{ fontSize: 15, color: "#101010" }}>Valeur de référence</span>
           <span style={{ fontWeight: 700, fontSize: 15, color: "#101010" }}>{prixRef} €</span>
         </div>
         <div className="flex items-center justify-between">

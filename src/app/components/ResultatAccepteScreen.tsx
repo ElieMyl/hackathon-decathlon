@@ -13,7 +13,7 @@ export function ResultatAccepteScreen({
   onBack: () => void;
 }) {
   const [showDetail, setShowDetail] = useState(false);
-  const { score, prixRef, coutRemise, prixFinal } = calculateScore(data);
+  const { score, prixRef, coutRemise, prixFinal, ageFactor } = calculateScore(data);
 
   const composantKeys = Object.keys(data.composants) as (keyof ComposantsState)[];
   const needsWork = composantKeys.filter((k) => data.composants[k] !== "bon");
@@ -70,7 +70,7 @@ export function ResultatAccepteScreen({
         </div>
 
         {/* Price breakdown */}
-        <PriceBreakdown prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} />
+        <PriceBreakdown prixAchat={parseFloat(data.prixAchat) || undefined} ageFactor={ageFactor} prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} />
 
         {/* Plain language explanation */}
         <div
