@@ -1,4 +1,4 @@
-import { Header, ProgressStepper, PrimaryButton, SecondaryButton, DiagnosticData, categorieLabels, ageLabels, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant, ConditionEtat } from "./shared";
+import { Header, ProgressStepper, PrimaryButton, SecondaryButton, DiagnosticData, categorieLabels, anneeAchatLabel, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant, ConditionEtat } from "./shared";
 
 function EtatBadge({ status }: { status: ConditionEtat }) {
   const cfg: Record<ConditionEtat, { color: string; bg: string; border: string; icon: string }> = {
@@ -67,8 +67,8 @@ export function RecapitulatifScreen({
           <RecapRow label="Catégorie" value={data.categorie ? categorieLabels[data.categorie] : "—"} />
           <RecapRow label="Marque" value={data.marque || "—"} />
           {data.modele && <RecapRow label="Modèle" value={data.modele} />}
-          <RecapRow label="Âge" value={data.age ? ageLabels[data.age] : "—"} />
-          <RecapRow label="Prix d'achat estimé" value={data.prixAchat ? `${data.prixAchat} €` : "—"} emphasis />
+          <RecapRow label="Année d'achat" value={data.age ? anneeAchatLabel(data.age) : "—"} />
+          <RecapRow label="Prix d'achat" value={data.prixAchat ? `${data.prixAchat} €` : "—"} emphasis />
         </SectionCard>
 
         {/* État général card */}

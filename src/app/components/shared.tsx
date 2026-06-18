@@ -57,6 +57,28 @@ export const defaultDiagnostic: DiagnosticData = {
   clientEmail: "",
 };
 
+// ─── Année d'achat → âge / décote ───────────────────────────────────────────
+
+/** Décote selon l'année d'achat (déduit l'âge depuis l'année courante). */
+export function ageFactorFromYear(year: string): number {
+  const y = parseInt(year, 10);
+  if (isNaN(y)) return 0.44;
+  const years = Math.max(0, new Date().getFullYear() - y);
+  if (years < 1) return 0.72;
+  if (years <= 3) return 0.58;
+  if (years <= 5) return 0.44;
+  if (years <= 10) return 0.32;
+  return 0.18;
+}
+
+/** Libellé lisible de l'année d'achat (ex: "2021 (3 ans)"). */
+export function anneeAchatLabel(year: string): string {
+  const y = parseInt(year, 10);
+  if (isNaN(y)) return year || "—";
+  const years = Math.max(0, new Date().getFullYear() - y);
+  return `${y} · ${years} an${years > 1 ? "s" : ""}`;
+}
+
 // ─── Score calculation ─────────────────────────────────────────────────────────
 
 export function calculateScore(data: DiagnosticData): {
@@ -68,14 +90,8 @@ export function calculateScore(data: DiagnosticData): {
   reasons: string[];
 } {
   const prix = parseFloat(data.prixAchat) || 300;
-  const ageMap: Record<string, number> = {
-    "moins-1": 0.72,
-    "1-3": 0.58,
-    "3-5": 0.44,
-    "5-10": 0.32,
-    "plus-10": 0.18,
-  };
-  const ageFactor = ageMap[data.age] ?? 0.44;
+  // data.age contient l'année d'achat (ex: "2021") → on en déduit l'âge puis la décote
+  const ageFactor = ageFactorFromYear(data.age);
   const prixRef = Math.round(prix * ageFactor);
 
   const etatMap: Record<ConditionEtat, number> = { bon: 0, usure: 15, endommage: 45 };

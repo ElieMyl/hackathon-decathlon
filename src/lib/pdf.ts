@@ -3,7 +3,7 @@ import {
   DiagnosticData,
   calculateScore,
   categorieLabels,
-  ageLabels,
+  anneeAchatLabel,
   etatLabels,
   composantLabels,
   composantStatusLabels,
@@ -96,8 +96,8 @@ export async function downloadDiagnosticPdf(data: DiagnosticData) {
   row("Vendeur", data.vendeur);
   row("Catégorie", data.categorie ? categorieLabels[data.categorie] : "—");
   row("Marque / Modèle", [data.marque, data.modele].filter(Boolean).join(" "));
-  row("Âge", data.age ? ageLabels[data.age] : "—");
-  row("Prix d'achat estimé", data.prixAchat ? `${data.prixAchat} €` : "—");
+  row("Année d'achat", data.age ? anneeAchatLabel(data.age) : "—");
+  row("Prix d'achat", data.prixAchat ? `${data.prixAchat} €` : "—");
   if (data.clientEmail) row("E-mail client", data.clientEmail);
   y += 8;
 

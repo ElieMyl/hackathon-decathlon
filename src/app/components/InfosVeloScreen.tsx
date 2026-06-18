@@ -3,14 +3,6 @@ import { Header, ProgressStepper, PrimaryButton, DiagnosticData, categorieLabels
 import { Brand, Model, fetchBrands, fetchModelsByBrand } from "../../lib/catalog";
 import { Select } from "./Select";
 
-const ageOptions = [
-  { value: "moins-1", label: "Moins d'1 an" },
-  { value: "1-3", label: "1 à 3 ans" },
-  { value: "3-5", label: "3 à 5 ans" },
-  { value: "5-10", label: "5 à 10 ans" },
-  { value: "plus-10", label: "Plus de 10 ans" },
-];
-
 const inputStyle = (filled: boolean): React.CSSProperties => ({
   background: "white",
   border: `2px solid ${filled ? "#3643BA" : "#E0E0E0"}`,
@@ -156,41 +148,23 @@ export function InfosVeloScreen({
           </>
         )}
 
-        {/* Âge */}
-        <FormField label="Âge approximatif *">
-          <div className="grid grid-cols-1 gap-2">
-            {ageOptions.map((opt) => {
-              const isSelected = data.age === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  onClick={() => onUpdate({ age: opt.value })}
-                  className="flex items-center justify-between rounded-xl px-4 py-3.5 transition-all active:scale-98"
-                  style={{
-                    background: isSelected ? "#E8EBF8" : "white",
-                    border: `2px solid ${isSelected ? "#3643BA" : "#E0E0E0"}`,
-                    minHeight: 52,
-                  }}
-                >
-                  <span style={{ fontWeight: isSelected ? 600 : 400, fontSize: 16, color: isSelected ? "#3643BA" : "#101010" }}>
-                    {opt.label}
-                  </span>
-                  {isSelected && (
-                    <div
-                      className="w-6 h-6 rounded-full flex items-center justify-center"
-                      style={{ background: "#3643BA", color: "white", fontSize: 13, fontWeight: 700 }}
-                    >
-                      ✓
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+        {/* Année d'achat */}
+        <FormField label="Année d'achat du vélo *">
+          <input
+            type="number"
+            inputMode="numeric"
+            value={data.age}
+            onChange={(e) => onUpdate({ age: e.target.value })}
+            placeholder={`Ex : ${new Date().getFullYear() - 2}`}
+            min="1990"
+            max={new Date().getFullYear()}
+            className="w-full rounded-xl px-4 py-3.5 outline-none transition-all"
+            style={inputStyle(!!data.age)}
+          />
         </FormField>
 
         {/* Prix d'achat */}
-        <FormField label="Prix d'achat estimé *" hint="Base de calcul">
+        <FormField label="Prix d'achat *" hint="Base de calcul">
           <div className="relative">
             <input
               type="number"
