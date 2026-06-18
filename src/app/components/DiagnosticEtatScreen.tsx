@@ -73,7 +73,9 @@ export function DiagnosticEtatScreen({
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F5F7]">
       <Header title="État général" onBack={onBack} />
-      <ProgressStepper current={2} total={5} label="Étape 2 sur 5 — État général" />
+      <div className="sticky top-0 z-20">
+        <ProgressStepper current={2} total={5} label="Étape 2 sur 5 — État général" />
+      </div>
 
       <div className="flex-1 px-4 py-4 overflow-y-auto space-y-4">
         <div>

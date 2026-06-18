@@ -225,20 +225,31 @@ export function CommunicationClientScreen({
             const { downloadDiagnosticPdf } = await import("../../lib/pdf");
             downloadDiagnosticPdf(data);
           }}
-          className="w-full flex items-center justify-center gap-2 rounded-xl py-4 px-6 transition-all active:scale-98"
+          className="group w-full flex items-center gap-3 rounded-2xl px-3 py-3 transition-all active:scale-[0.99] hover:shadow-lg"
           style={{
-            background: "white",
-            border: "2px solid #3643BA",
-            color: "#3643BA",
-            fontWeight: 600,
-            fontSize: 17,
-            minHeight: 56,
+            background: "linear-gradient(135deg, #F4F6FF 0%, #FFFFFF 60%)",
+            border: "1.5px solid #C5CAE8",
+            minHeight: 64,
           }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Télécharger le compte rendu (PDF)
+          <div
+            className="flex items-center justify-center rounded-xl flex-shrink-0 transition-transform group-hover:scale-105"
+            style={{ width: 46, height: 46, background: "#3643BA" }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <div className="flex-1 text-left">
+            <div style={{ fontWeight: 700, fontSize: 15, color: "#101010" }}>Télécharger le compte rendu</div>
+            <div style={{ fontSize: 12, color: "#6B7280" }}>Document PDF · prêt à imprimer</div>
+          </div>
+          <span
+            className="rounded-lg px-2 py-1 flex-shrink-0"
+            style={{ background: "#3643BA", color: "white", fontSize: 11, fontWeight: 800, letterSpacing: "0.04em" }}
+          >
+            PDF
+          </span>
         </button>
         <button
           onClick={() => setShowQR(!showQR)}

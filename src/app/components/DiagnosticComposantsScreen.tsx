@@ -107,10 +107,13 @@ export function DiagnosticComposantsScreen({
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F5F7]">
       <Header title="Composants" onBack={onBack} />
-      <ProgressStepper current={3} total={5} label="Étape 3 sur 5 — Composants" />
 
-      {/* Mini progress indicator */}
-      <div className="px-4 py-3 bg-white border-b border-[#E0E0E0] flex items-center gap-3">
+      {/* Progression collante en haut pendant le scroll de la liste */}
+      <div className="sticky top-0 z-20">
+        <ProgressStepper current={3} total={5} label="Étape 3 sur 5 — Composants" />
+
+        {/* Mini progress indicator */}
+        <div className="px-4 py-3 bg-white border-b border-[#E0E0E0] flex items-center gap-3">
         <div className="flex gap-1.5">
           {rows.map((r) => {
             const val = data.composants[r.key];
@@ -127,6 +130,7 @@ export function DiagnosticComposantsScreen({
         <span style={{ fontSize: 13, fontWeight: 600, color: "#6B7280" }}>
           {completed} / {total} évalués
         </span>
+        </div>
       </div>
 
       <div className="flex-1 px-4 py-4 overflow-y-auto">

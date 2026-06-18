@@ -68,7 +68,9 @@ export function InfosVeloScreen({
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F5F7]">
       <Header title="Informations vélo" onBack={onBack} />
-      <ProgressStepper current={1} total={5} label="Étape 1 sur 5 — Informations" />
+      <div className="sticky top-0 z-20">
+        <ProgressStepper current={1} total={5} label="Étape 1 sur 5 — Informations" />
+      </div>
 
       <div className="flex-1 px-4 py-4 overflow-y-auto space-y-4">
         {/* Rappel catégorie */}
