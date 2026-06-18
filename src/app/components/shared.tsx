@@ -328,9 +328,14 @@ export function ThreeStateSelector({
 export function InfoTooltip({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="relative inline-block">
+    <div
+      className="relative inline-block"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
       <button
-        onClick={() => setOpen(!open)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
         className="w-6 h-6 rounded-full flex items-center justify-center border-2 border-[#0082C3] text-[#0082C3] transition-all hover:bg-[#E8F0FE]"
         style={{ fontWeight: 700, fontSize: 12, flexShrink: 0 }}
         aria-label="Information"
@@ -339,17 +344,17 @@ export function InfoTooltip({ text }: { text: string }) {
       </button>
       {open && (
         <div
-          className="absolute left-8 top-0 z-50 rounded-xl p-3 shadow-lg"
-          style={{ background: "#1C2033", color: "white", fontSize: 13, width: 200, fontWeight: 400, lineHeight: 1.5 }}
+          className="absolute top-8 right-0 z-50 rounded-xl p-3 shadow-lg animate-dropdown"
+          style={{
+            background: "#1C2033",
+            color: "white",
+            fontSize: 13,
+            width: "min(240px, calc(100vw - 48px))",
+            fontWeight: 400,
+            lineHeight: 1.5,
+          }}
         >
           {text}
-          <button
-            onClick={() => setOpen(false)}
-            className="absolute top-2 right-2 text-white/60 hover:text-white"
-            style={{ fontSize: 16, lineHeight: 1 }}
-          >
-            ×
-          </button>
         </div>
       )}
     </div>
