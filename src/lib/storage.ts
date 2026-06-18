@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
 
 const BUCKET = "diagnostic-photos";
+const PDF_BUCKET = "diagnostic-pdfs";
 
 /**
  * Upload une photo du vélo dans le bucket Supabase Storage et retourne son URL publique.
@@ -23,5 +24,25 @@ export async function uploadDiagnosticPhoto(file: File): Promise<string | null> 
   }
 
   const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+  return data?.publicUrl ?? null;
+}
+
+/**
+ * Upload le PDF du compte rendu dans le bucket public et retourne son URL.
+ * C'est cette URL qu'encode le QR code → scanner = télécharger le diagnostic.
+ */
+export async function uploadDiagnosticPdf(blob: Blob, filename: string): Promise<string | null> {
+  if (!isSupabaseConfigured) return null;
+
+  const { error } = await supabase.storage.from(PDF_BUCKET).upload(filename, blob, {
+    upsert: false,
+    contentType: "application/pdf",
+  });
+  if (error) {
+    console.warn("[storage] upload pdf:", error.message);
+    return null;
+  }
+
+  const { data } = supabase.storage.from(PDF_BUCKET).getPublicUrl(filename);
   return data?.publicUrl ?? null;
 }

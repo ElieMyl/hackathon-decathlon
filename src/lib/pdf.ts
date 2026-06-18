@@ -37,8 +37,8 @@ async function fetchImageAsJpeg(url: string): Promise<{ dataUrl: string; w: numb
   }
 }
 
-/** Génère et télécharge le compte rendu de diagnostic en PDF. */
-export async function downloadDiagnosticPdf(data: DiagnosticData) {
+/** Construit le document PDF du compte rendu (sans le sauvegarder). */
+async function buildDiagnosticPdf(data: DiagnosticData): Promise<{ doc: jsPDF; date: string }> {
   const { score, prixRef, coutRemise, prixFinal, accepted } = calculateScore(data);
   const decision = accepted
     ? "Reprise acceptée"
@@ -164,5 +164,17 @@ export async function downloadDiagnosticPdf(data: DiagnosticData) {
   doc.setTextColor("#9CA3AF");
   doc.text("Document généré automatiquement — Decathlon Seconde Vie", M, 824);
 
+  return { doc, date };
+}
+
+/** Génère et télécharge le compte rendu en PDF. */
+export async function downloadDiagnosticPdf(data: DiagnosticData) {
+  const { doc, date } = await buildDiagnosticPdf(data);
   doc.save(`diagnostic-velo-${date.replace(/\s/g, "-")}.pdf`);
+}
+
+/** Génère le compte rendu et le retourne en Blob (pour l'upload / le QR code). */
+export async function getDiagnosticPdfBlob(data: DiagnosticData): Promise<Blob> {
+  const { doc } = await buildDiagnosticPdf(data);
+  return doc.output("blob");
 }

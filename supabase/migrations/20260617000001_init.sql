@@ -67,3 +67,15 @@ create policy "upload_photos" on storage.objects
   for insert to anon, authenticated with check (bucket_id = 'diagnostic-photos');
 create policy "read_photos" on storage.objects
   for select using (bucket_id = 'diagnostic-photos');
+
+-- ────────────────────────────────────────────────────────────────────────────
+--  PDF du compte rendu : bucket public (le QR code pointe vers cette URL)
+-- ────────────────────────────────────────────────────────────────────────────
+insert into storage.buckets (id, name, public)
+values ('diagnostic-pdfs', 'diagnostic-pdfs', true)
+on conflict (id) do nothing;
+
+create policy "upload_pdfs" on storage.objects
+  for insert to anon, authenticated with check (bucket_id = 'diagnostic-pdfs');
+create policy "read_pdfs" on storage.objects
+  for select using (bucket_id = 'diagnostic-pdfs');

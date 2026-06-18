@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Header, PrimaryButton, SecondaryButton, ScoreGauge, PriceBreakdown, DiagnosticData, calculateScore, DecathlonLogo, categorieLabels, ageLabels, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant } from "./shared";
 import { setClientEmail } from "../../lib/diagnostics";
 
@@ -19,6 +19,9 @@ export function CommunicationClientScreen({
 }) {
   const [emailSent, setEmailSent] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrError, setQrError] = useState(false);
   const { score, prixRef, coutRemise, prixFinal } = calculateScore(data);
 
   const composantKeys = Object.keys(data.composants) as (keyof ComposantsState)[];
@@ -30,6 +33,32 @@ export function CommunicationClientScreen({
     setClientEmail(diagnosticId, data.clientEmail);
     setEmailSent(true);
     setTimeout(() => setEmailSent(false), 3000);
+  };
+
+  // Génère le PDF → l'upload sur Supabase Storage → encode son URL publique en QR code
+  const handleShowQR = async () => {
+    const next = !showQR;
+    setShowQR(next);
+    if (!next || qrDataUrl || qrLoading) return;
+    setQrLoading(true);
+    setQrError(false);
+    try {
+      const { getDiagnosticPdfBlob } = await import("../../lib/pdf");
+      const { uploadDiagnosticPdf } = await import("../../lib/storage");
+      const blob = await getDiagnosticPdfBlob(data);
+      const url = await uploadDiagnosticPdf(blob, `diagnostic-${Date.now()}.pdf`);
+      if (!url) {
+        setQrError(true);
+      } else {
+        const QRCode = (await import("qrcode")).default;
+        const dataUrl = await QRCode.toDataURL(url, { width: 320, margin: 1, color: { dark: "#101010", light: "#FFFFFF" } });
+        setQrDataUrl(dataUrl);
+      }
+    } catch {
+      setQrError(true);
+    } finally {
+      setQrLoading(false);
+    }
   };
 
   return (
@@ -166,11 +195,25 @@ export function CommunicationClientScreen({
             style={{ background: "white", border: "1.5px solid #E0E0E0" }}
           >
             <div style={{ fontWeight: 700, fontSize: 14, color: "#101010" }}>
-              Scannez pour garder un résumé
+              Scannez pour télécharger le compte rendu
             </div>
-            <QRCodeMock />
+            {qrLoading ? (
+              <div className="flex flex-col items-center gap-2" style={{ width: 180, height: 180, justifyContent: "center" }}>
+                <div
+                  className="rounded-full animate-spin"
+                  style={{ width: 32, height: 32, border: "3px solid #E0E0E0", borderTopColor: "#3643BA" }}
+                />
+                <span style={{ fontSize: 12, color: "#6B7280" }}>Génération du PDF…</span>
+              </div>
+            ) : qrError ? (
+              <div style={{ fontSize: 13, color: "#E0301E", textAlign: "center", maxWidth: 220 }}>
+                Impossible de générer le QR code. Vérifiez la connexion Supabase (bucket <code>diagnostic-pdfs</code>).
+              </div>
+            ) : qrDataUrl ? (
+              <img src={qrDataUrl} alt="QR code du diagnostic" style={{ width: 180, height: 180 }} />
+            ) : null}
             <div style={{ fontSize: 12, color: "#6B7280", textAlign: "center" }}>
-              Ce QR code vous permet de retrouver votre estimation sur decathlon.fr
+              Le client scanne et récupère le PDF de son diagnostic sur son téléphone.
             </div>
           </div>
         )}
@@ -252,7 +295,7 @@ export function CommunicationClientScreen({
           </span>
         </button>
         <button
-          onClick={() => setShowQR(!showQR)}
+          onClick={handleShowQR}
           className="w-full flex items-center justify-center gap-2 rounded-xl py-4 px-6 transition-all active:scale-98"
           style={{
             background: showQR ? "#E8EBF8" : "white",
@@ -300,43 +343,3 @@ function ConditionPill({ etat }: { etat: string }) {
   );
 }
 
-function QRCodeMock() {
-  // Motif figé une fois pour toutes : évite de régénérer un QR différent à chaque rendu.
-  const cells = useMemo<boolean[][]>(
-    () =>
-      Array.from({ length: 21 }, (_, r) =>
-        Array.from({ length: 21 }, (_, c) => {
-          if (r < 7 && c < 7) return true;
-          if (r < 7 && c > 13) return true;
-          if (r > 13 && c < 7) return true;
-          // Pseudo-aléatoire déterministe basé sur la position (pas de Math.random au rendu).
-          return ((r * 31 + c * 17 + r * c) % 7) > 2;
-        })
-      ),
-    [],
-  );
-  return (
-    <div
-      className="rounded-xl p-3"
-      style={{ background: "white", border: "1.5px solid #E0E0E0", display: "inline-block" }}
-    >
-      <svg width="120" height="120" viewBox="0 0 21 21">
-        {cells.map((row, r) =>
-          row.map(
-            (cell, c) =>
-              cell && (
-                <rect
-                  key={`${r}-${c}`}
-                  x={c}
-                  y={r}
-                  width="1"
-                  height="1"
-                  fill="#101010"
-                />
-              )
-          )
-        )}
-      </svg>
-    </div>
-  );
-}
