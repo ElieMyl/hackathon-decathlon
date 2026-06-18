@@ -81,17 +81,27 @@ export function anneeAchatLabel(year: string): string {
 
 // ─── Score calculation ─────────────────────────────────────────────────────────
 
+/** Vélo acheté il y a plus de 5 ans → reprise impossible. */
+export function isVeloTropAncien(year: string): boolean {
+  const y = parseInt(year, 10);
+  if (isNaN(y)) return false;
+  return new Date().getFullYear() - y > 5;
+}
+
 export function calculateScore(data: DiagnosticData): {
   score: number;
   prixRef: number;
   coutRemise: number;
   prixFinal: number;
   accepted: boolean;
+  blocked: boolean;
+  tooOld: boolean;
   reasons: string[];
 } {
   const prix = parseFloat(data.prixAchat) || 300;
   // data.age contient l'année d'achat (ex: "2021") → on en déduit l'âge puis la décote
   const ageFactor = ageFactorFromYear(data.age);
+  const tooOld = isVeloTropAncien(data.age);
   const prixRef = Math.round(prix * ageFactor);
 
   const etatMap: Record<ConditionEtat, number> = { bon: 0, usure: 15, endommage: 45 };
@@ -107,15 +117,18 @@ export function calculateScore(data: DiagnosticData): {
 
   const prixFinal = Math.max(0, prixRef - coutRemise);
   const reasons: string[] = [];
+  if (tooOld) reasons.push("Vélo acheté il y a plus de 5 ans");
   if (data.etatGeneral === "endommage") reasons.push("Cadre endommagé");
   if (data.composants.freins === "remplacer") reasons.push("Freins à remplacer");
   if (data.composants.transmission === "remplacer") reasons.push("Transmission à remplacer");
   if (data.composants.roues === "remplacer") reasons.push("Roues à remplacer");
 
   const score = Math.max(0, Math.min(100, Math.round(100 - (coutRemise / Math.max(prixRef, 1)) * 100)));
-  const accepted = data.etatGeneral !== "endommage" && prixFinal >= 20;
+  // Refus immédiat (non négociable) si cadre endommagé OU vélo trop ancien
+  const blocked = data.etatGeneral === "endommage" || tooOld;
+  const accepted = !blocked && prixFinal >= 20;
 
-  return { score, prixRef, coutRemise, prixFinal, accepted, reasons };
+  return { score, prixRef, coutRemise, prixFinal, accepted, blocked, tooOld, reasons };
 }
 
 // ─── UI Primitives ─────────────────────────────────────────────────────────────

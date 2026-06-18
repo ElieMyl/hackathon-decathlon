@@ -149,7 +149,7 @@ export function InfosVeloScreen({
         )}
 
         {/* Année d'achat */}
-        <FormField label="Année d'achat du vélo *">
+        <FormField label="Année d'achat du vélo *" hint="ex : 2021">
           <input
             type="number"
             inputMode="numeric"
@@ -161,6 +161,22 @@ export function InfosVeloScreen({
             className="w-full rounded-xl px-4 py-3.5 outline-none transition-all"
             style={inputStyle(!!data.age)}
           />
+          {(() => {
+            const y = parseInt(data.age, 10);
+            if (!data.age) return null;
+            const now = new Date().getFullYear();
+            if (isNaN(y) || y < 1990 || y > now) {
+              return <span style={{ fontSize: 12, fontWeight: 600, color: "#E0301E" }}>Entrez une année valide (ex : 2021)</span>;
+            }
+            const years = now - y;
+            const tooOld = years > 5;
+            return (
+              <span style={{ fontSize: 12, fontWeight: 600, color: tooOld ? "#E0301E" : "#6B7280" }}>
+                Acheté il y a {years} an{years > 1 ? "s" : ""}
+                {tooOld ? " — reprise non possible (plus de 5 ans)" : ""}
+              </span>
+            );
+          })()}
         </FormField>
 
         {/* Prix d'achat */}

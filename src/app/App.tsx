@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Screen, DiagnosticData, defaultDiagnostic, calculateScore } from "./components/shared";
+import { Screen, DiagnosticData, defaultDiagnostic, calculateScore, isVeloTropAncien } from "./components/shared";
 import { AccueilScreen } from "./components/AccueilScreen";
 import { CategorieScreen } from "./components/CategorieScreen";
 import { InfosVeloScreen } from "./components/InfosVeloScreen";
@@ -93,6 +93,26 @@ export default function App() {
     goTo(accepted ? "resultat-accepte" : "resultat-refus");
   };
 
+  // Arrêt anticipé : vélo acheté il y a plus de 5 ans → reprise impossible
+  const handleInfosNext = () => {
+    if (isVeloTropAncien(data.age)) {
+      saveDiagnostic(data).then(setDiagId);
+      goTo("resultat-refus");
+    } else {
+      goTo("diag-etat");
+    }
+  };
+
+  // Arrêt anticipé : cadre endommagé → reprise impossible
+  const handleEtatNext = () => {
+    if (data.etatGeneral === "endommage") {
+      saveDiagnostic(data).then(setDiagId);
+      goTo("resultat-refus");
+    } else {
+      goTo("diag-composants");
+    }
+  };
+
   const handleRestart = () => {
     clearSession();
     setData(defaultDiagnostic);
@@ -135,7 +155,7 @@ export default function App() {
           <InfosVeloScreen
             data={data}
             onUpdate={update}
-            onNext={() => goTo("diag-etat")}
+            onNext={handleInfosNext}
             onBack={() => goTo("categorie")}
           />
         )}
@@ -144,7 +164,7 @@ export default function App() {
           <DiagnosticEtatScreen
             data={data}
             onUpdate={update}
-            onNext={() => goTo("diag-composants")}
+            onNext={handleEtatNext}
             onBack={() => goTo("infos")}
           />
         )}

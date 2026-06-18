@@ -33,8 +33,8 @@ export function ResultatRefusScreen({
   onBack: () => void;
   onRestart: () => void;
 }) {
-  const { reasons } = calculateScore(data);
-  const isConditional = data.etatGeneral !== "endommage";
+  const { reasons, blocked, tooOld } = calculateScore(data);
+  const isConditional = !blocked; // refus ferme si cadre endommagé OU vélo trop ancien
 
   const badComposants = (Object.keys(data.composants) as (keyof ComposantsState)[]).filter(
     (k) => data.composants[k] === "remplacer"
@@ -95,6 +95,14 @@ export function ResultatRefusScreen({
               </span>
             </div>
             <div className="p-4 space-y-3">
+              {tooOld && (
+                <ReasonItem
+                  icon="🔴"
+                  title="Vélo trop ancien"
+                  description="Ce vélo a été acheté il y a plus de 5 ans : il ne peut pas être repris dans le cadre du programme Seconde Vie."
+                  severity="critique"
+                />
+              )}
               {data.etatGeneral === "endommage" && (
                 <ReasonItem
                   icon="🔴"
