@@ -13,6 +13,7 @@ import { BrandPanel } from "./components/BrandPanel";
 import { saveDiagnostic } from "../lib/diagnostics";
 
 const STORAGE_KEY = "decathlon-diagnostic-v1";
+const ACTIVE_KEY = "decathlon-diagnostic-active"; // flag onglet courant (gère le reload iOS après photo)
 
 interface SavedSession {
   screen: Screen;
@@ -37,10 +38,25 @@ export default function App() {
   const [canResume, setCanResume] = useState(false);
   const [diagId, setDiagId] = useState<string | null>(null);
 
-  // Au montage : détecter un diagnostic en cours sauvegardé sur cet appareil.
+  // Au montage : restaurer un diagnostic en cours.
   useEffect(() => {
     const saved = loadSaved();
-    if (saved && saved.screen !== "accueil") setCanResume(true);
+    if (!saved || saved.screen === "accueil") return;
+    // Reload dans le MÊME onglet (ex : iOS qui recharge après l'appareil photo)
+    // → on restaure directement l'écran et les données pour ne rien perdre.
+    let sameTab = false;
+    try {
+      sameTab = sessionStorage.getItem(ACTIVE_KEY) === "1";
+    } catch {
+      /* no-op */
+    }
+    if (sameTab) {
+      setData(saved.data);
+      setScreen(saved.screen);
+    } else {
+      // Nouvelle ouverture de l'app → on propose simplement de reprendre.
+      setCanResume(true);
+    }
   }, []);
 
   // Persistance : on sauvegarde la progression dès qu'on quitte l'accueil.
@@ -48,6 +64,7 @@ export default function App() {
     if (screen === "accueil") return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ screen, data }));
+      sessionStorage.setItem(ACTIVE_KEY, "1");
     } catch {
       /* stockage indisponible (mode privé) — on continue sans persistance */
     }
@@ -64,6 +81,7 @@ export default function App() {
   const clearSession = () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(ACTIVE_KEY);
     } catch {
       /* no-op */
     }
