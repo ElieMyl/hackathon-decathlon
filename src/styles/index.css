@@ -21,3 +21,14 @@
 .animate-field-reveal {
   animation: field-reveal 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* La carte d'info jaillit du bouton (origine = coin haut-gauche, léger rebond) */
+@keyframes pop-from-button {
+  from { opacity: 0; transform: scale(0.4) translateY(-10px); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-pop {
+  animation: pop-from-button 260ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  transform-origin: top left;
+}

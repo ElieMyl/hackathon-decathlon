@@ -15,7 +15,7 @@ export function AccueilScreen({
       <div className="flex flex-col items-center px-6 pt-12 pb-8">
         {/* Logo area — masqué sur desktop, le panneau de marque le porte déjà */}
         <div className="flex items-center gap-3 mb-2 lg:hidden">
-          <DecathlonLogo size={96} white />
+          <DecathlonLogo size={68} white />
           <div>
             <div style={{ color: "white", fontWeight: 800, fontSize: 22, letterSpacing: "-0.03em", lineHeight: 1.1 }}>
               Decathlon

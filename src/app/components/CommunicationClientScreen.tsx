@@ -19,6 +19,7 @@ export function CommunicationClientScreen({
 }) {
   const [emailSent, setEmailSent] = useState(false);
   const [showQR, setShowQR] = useState(false);
+  const [showTrust, setShowTrust] = useState(false);
   const [qrLoading, setQrLoading] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [qrError, setQrError] = useState(false);
@@ -82,7 +83,7 @@ export function CommunicationClientScreen({
           style={{ background: "linear-gradient(135deg, #3643BA 0%, #0082C3 100%)" }}
         >
           <div className="flex items-center justify-center gap-2 mb-3">
-            <DecathlonLogo size={64} white />
+            <DecathlonLogo size={48} white />
             <div>
               <div style={{ color: "white", fontWeight: 800, fontSize: 18, lineHeight: 1 }}>Decathlon</div>
               <div style={{ color: "#FFCD4D", fontWeight: 700, fontSize: 11, letterSpacing: "0.08em" }}>
@@ -175,18 +176,35 @@ export function CommunicationClientScreen({
           </div>
         </div>
 
-        {/* Trust message */}
-        <div
-          className="rounded-2xl p-4"
-          style={{ background: "#E8EBF8", border: "1.5px solid #C5CAE8" }}
-        >
-          <div style={{ fontWeight: 700, fontSize: 14, color: "#3643BA", marginBottom: 6 }}>
-            🔒 Transparent & équitable
+        {/* Message de confiance repliable : on n'affiche que l'icône, la carte jaillit au clic */}
+        {!showTrust && (
+          <button
+            onClick={() => setShowTrust(true)}
+            aria-label="Transparent & équitable"
+            className="w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-90"
+            style={{ background: "#3643BA" }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="white" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
+        {showTrust && (
+          <div
+            className="rounded-2xl p-4 animate-pop"
+            style={{ background: "#E8EBF8", border: "1.5px solid #C5CAE8" }}
+          >
+            <div className="flex items-start justify-between gap-2" style={{ marginBottom: 6 }}>
+              <span style={{ fontWeight: 700, fontSize: 14, color: "#3643BA" }}>🔒 Transparent & équitable</span>
+              <button onClick={() => setShowTrust(false)} aria-label="Fermer" className="flex-shrink-0 hover:opacity-70 transition-opacity" style={{ color: "#6B7280" }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
+              </button>
+            </div>
+            <p style={{ fontSize: 13, color: "#101010", lineHeight: 1.6 }}>
+              Ce prix est calculé selon une méthode objective : valeur marché du vélo selon son âge, moins les coûts réels de remise en état. Aucune marge cachée — vous voyez le détail complet.
+            </p>
           </div>
-          <p style={{ fontSize: 13, color: "#101010", lineHeight: 1.6 }}>
-            Ce prix est calculé selon une méthode objective : valeur marché du vélo selon son âge, moins les coûts réels de remise en état. Aucune marge cachée — vous voyez le détail complet.
-          </p>
-        </div>
+        )}
 
         {/* QR code */}
         {showQR && (

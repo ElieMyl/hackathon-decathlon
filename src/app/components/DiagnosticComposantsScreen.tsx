@@ -1,4 +1,4 @@
-import { Header, ProgressStepper, PrimaryButton, ThreeStateSelector, InfoTooltip, DiagnosticData, ComposantsState, ConditionComposant, composantLabels } from "./shared";
+import { Header, ProgressStepper, PrimaryButton, ThreeStateSelector, InfoTooltip, SettingsIcon, DiagnosticData, ComposantsState, ConditionComposant, composantLabels } from "./shared";
 
 interface ComponentRow {
   key: keyof ComposantsState;
@@ -11,72 +11,31 @@ const rows: ComponentRow[] = [
   {
     key: "freins",
     label: "Freins",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" fill="none" />
-        <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" fill="none" />
-        <path d="M12 3 L12 8M12 16 L12 21M3 12 L8 12M16 12 L21 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <img src="/frein-a-disque.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
     tooltip: "Vérifiez les plaquettes de frein, les câbles et les leviers. Testez la puissance de freinage en appuyant fort sur le levier. Un bon frein doit bloquer la roue avant d'arriver au guidon.",
   },
   {
     key: "pneus",
     label: "Pneus",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" fill="none" />
-        <circle cx="12" cy="12" r="5" stroke="currentColor" strokeWidth="2" fill="none" />
-        <circle cx="12" cy="12" r="2" fill="currentColor" />
-      </svg>
-    ),
+    icon: <img src="/tire.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
     tooltip: "Vérifiez la profondeur des rainures (min. 1mm), l'absence de coupures ou de hernies. Gonflez à la bonne pression et vérifiez l'absence de fuite. Regardez l'usure latérale des flancs.",
   },
   {
     key: "transmission",
     label: "Transmission / Chaîne",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <circle cx="7" cy="12" r="4" stroke="currentColor" strokeWidth="2" fill="none" />
-        <circle cx="17" cy="12" r="4" stroke="currentColor" strokeWidth="2" fill="none" />
-        <path d="M7 8 L17 8M7 16 L17 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <img src="/transmission.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
     tooltip: "Vérifiez l'élongation de la chaîne (allongée = usée), les dents du plateau et du pignon (dents effilées = usure), le dérailleur (alignement, câbles). Une bonne transmission passe les vitesses sans saut.",
   },
   {
     key: "roues",
     label: "Roues",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" fill="none" />
-        <circle cx="12" cy="12" r="2" fill="currentColor" />
-        {[0, 60, 120, 180, 240, 300].map((a) => (
-          <line
-            key={a}
-            x1={12 + Math.cos((a * Math.PI) / 180) * 2}
-            y1={12 + Math.sin((a * Math.PI) / 180) * 2}
-            x2={12 + Math.cos((a * Math.PI) / 180) * 9}
-            y2={12 + Math.sin((a * Math.PI) / 180) * 9}
-            stroke="currentColor"
-            strokeWidth="1"
-          />
-        ))}
-      </svg>
-    ),
+    icon: <img src="/wheels.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
     tooltip: "Faites tourner chaque roue et vérifiez le voilage (moins de 2mm latéral est acceptable). Vérifiez la jante (pas de fissure ni bosse), les rayons (tous tendus, aucun cassé) et les roulements du moyeu.",
   },
   {
     key: "direction",
     label: "Direction",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-        <path d="M12 4 L12 14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M8 8 L16 8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M12 14 L8 20M12 14 L16 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="12" cy="14" r="2" fill="currentColor" />
-      </svg>
-    ),
+    icon: <img src="/handlebar.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
     tooltip: "Maintenez le vélo par le cadre et tournez le guidon : il doit tourner librement sans jeu ni accroc. Vérifiez le boîtier de direction (poussez le guidon en avant/arrière). Aucun craquement ne doit se produire.",
   },
 ];
@@ -156,10 +115,10 @@ export function DiagnosticComposantsScreen({
               >
                 <div className="flex items-center gap-3 mb-3">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                    className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
                     style={{
-                      background: isCompleted ? borderColor : "#F4F5F7",
-                      color: isCompleted ? "white" : "#6B7280",
+                      background: "#FFFFFF",
+                      border: `1.5px solid ${isCompleted ? borderColor : "#E0E0E0"}`,
                     }}
                   >
                     {row.icon}
@@ -168,7 +127,15 @@ export function DiagnosticComposantsScreen({
                     <div style={{ fontWeight: 700, fontSize: 16, color: "#101010" }}>{row.label}</div>
                     {isCompleted && (
                       <div style={{ fontSize: 12, color: borderColor, fontWeight: 600 }}>
-                        {val === "bon" ? "✓ Bon état" : val === "reviser" ? "⚙ À réviser" : "✕ À remplacer"}
+                        {val === "bon" ? (
+                          "✓ Bon état"
+                        ) : val === "reviser" ? (
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                            <SettingsIcon size={13} /> À réviser
+                          </span>
+                        ) : (
+                          "✕ À remplacer"
+                        )}
                       </div>
                     )}
                   </div>

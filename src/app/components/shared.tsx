@@ -250,7 +250,7 @@ export function Header({
         {title}
       </h1>
       <div className="flex items-center justify-center">
-        <DecathlonLogo size={44} white />
+        <DecathlonLogo size={38} white />
       </div>
     </div>
   );
@@ -260,12 +260,45 @@ export function Header({
 
 export function DecathlonLogo({ size = 32 }: { size?: number; white?: boolean }) {
   return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        background: "#FFFFFF",
+        borderRadius: Math.round(size * 0.22),
+        padding: Math.round(size * 0.14),
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        boxSizing: "border-box",
+        flexShrink: 0,
+        boxShadow: "0 1px 4px rgba(13,13,26,0.12)",
+      }}
+    >
+      <img
+        src="/decathlon-logo.png"
+        alt="Decathlon"
+        style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+      />
+    </div>
+  );
+}
+
+// ─── Settings icon (état « à réviser » / « usure visible ») ───────────────────
+
+export function SettingsIcon({ size = 16, white = false }: { size?: number; white?: boolean }) {
+  return (
     <img
-      src="/decathlon-logo.webp"
-      alt="Decathlon"
-      width={size}
-      height={size}
-      style={{ width: size, height: size, objectFit: "contain", display: "block" }}
+      src="/settings.svg"
+      alt=""
+      style={{
+        width: size,
+        height: size,
+        objectFit: "contain",
+        display: "inline-block",
+        verticalAlign: "-0.18em",
+        filter: white ? "brightness(0) invert(1)" : undefined,
+      }}
     />
   );
 }
@@ -297,7 +330,7 @@ export function StatusBadge({ status, large = false }: { status: StatusType; lar
         padding: large ? "8px 16px" : undefined,
       }}
     >
-      <span>{cfg.icon}</span>
+      {status === "reviser" || status === "conditionnel" ? <SettingsIcon size={large ? 18 : 14} /> : <span>{cfg.icon}</span>}
       {cfg.label}
     </span>
   );
@@ -334,7 +367,11 @@ export function ThreeStateSelector({
               minHeight: 56,
             }}
           >
-            <span style={{ fontWeight: 700, fontSize: 16 }}>{opt.icon}</span>
+            {opt.val === "reviser" ? (
+              <SettingsIcon size={18} white={isActive} />
+            ) : (
+              <span style={{ fontWeight: 700, fontSize: 16 }}>{opt.icon}</span>
+            )}
             <span style={{ fontWeight: 600, fontSize: 11 }}>{opt.label}</span>
           </button>
         );

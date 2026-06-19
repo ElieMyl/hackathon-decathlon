@@ -1,4 +1,5 @@
-import { Header, ProgressStepper, PrimaryButton, SecondaryButton, DiagnosticData, categorieLabels, anneeAchatLabel, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant, ConditionEtat } from "./shared";
+import { useState } from "react";
+import { Header, ProgressStepper, PrimaryButton, SecondaryButton, SettingsIcon, DiagnosticData, categorieLabels, anneeAchatLabel, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant, ConditionEtat } from "./shared";
 
 function EtatBadge({ status }: { status: ConditionEtat }) {
   const cfg: Record<ConditionEtat, { color: string; bg: string; border: string; icon: string }> = {
@@ -12,7 +13,7 @@ function EtatBadge({ status }: { status: ConditionEtat }) {
       className="inline-flex items-center gap-1 rounded-full px-2.5 py-1"
       style={{ background: c.bg, color: c.color, border: `1.5px solid ${c.border}`, fontWeight: 700, fontSize: 12 }}
     >
-      {c.icon} {etatLabels[status]}
+      {status === "usure" ? <SettingsIcon size={13} /> : c.icon} {etatLabels[status]}
     </span>
   );
 }
@@ -29,7 +30,7 @@ function CompBadge({ status }: { status: ConditionComposant }) {
       className="inline-flex items-center gap-1 rounded-full px-2.5 py-1"
       style={{ background: c.bg, color: c.color, border: `1.5px solid ${c.border}`, fontWeight: 700, fontSize: 12 }}
     >
-      {c.icon} {composantStatusLabels[status]}
+      {status === "reviser" ? <SettingsIcon size={13} /> : c.icon} {composantStatusLabels[status]}
     </span>
   );
 }
@@ -46,6 +47,7 @@ export function RecapitulatifScreen({
   onEditStep: (step: number) => void;
 }) {
   const composantKeys = Object.keys(data.composants) as (keyof ComposantsState)[];
+  const [showInfo, setShowInfo] = useState(false);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F5F7]">
@@ -109,30 +111,35 @@ export function RecapitulatifScreen({
           })}
         </SectionCard>
 
-        {/* Summary alert */}
-        <div
-          className="rounded-2xl p-4"
-          style={{ background: "#E8EBF8", border: "1.5px solid #C5CAE8" }}
-        >
-          <div className="flex items-start gap-3">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-              style={{ background: "#3643BA" }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="white" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+        {/* Info repliable : on n'affiche que l'icône, la carte apparaît au clic */}
+        {!showInfo && (
+          <button
+            onClick={() => setShowInfo(true)}
+            aria-label="Comment l'estimation est calculée"
+            className="w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-90"
+            style={{ background: "#3643BA" }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="white" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
+        {showInfo && (
+          <div
+            className="rounded-2xl p-4 animate-pop"
+            style={{ background: "#E8EBF8", border: "1.5px solid #C5CAE8" }}
+          >
+            <div className="flex items-start justify-between gap-2" style={{ marginBottom: 4 }}>
+              <span style={{ fontWeight: 700, fontSize: 14, color: "#3643BA" }}>Comment l'estimation est calculée</span>
+              <button onClick={() => setShowInfo(false)} aria-label="Fermer" className="flex-shrink-0 hover:opacity-70 transition-opacity" style={{ color: "#6B7280" }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
+              </button>
             </div>
-            <div>
-              <div style={{ fontWeight: 700, fontSize: 14, color: "#3643BA", marginBottom: 4 }}>
-                Comment l'estimation est calculée
-              </div>
-              <p style={{ fontSize: 13, color: "#101010", lineHeight: 1.5 }}>
-                Prix de référence marché × facteur d'âge − coûts de remise en état estimés = prix de reprise proposé.
-              </p>
-            </div>
+            <p style={{ fontSize: 13, color: "#101010", lineHeight: 1.5 }}>
+              Prix de référence marché × facteur d'âge − coûts de remise en état estimés = prix de reprise proposé.
+            </p>
           </div>
-        </div>
+        )}
 
         <div className="h-4" />
       </div>

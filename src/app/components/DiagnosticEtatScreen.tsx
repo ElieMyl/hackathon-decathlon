@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Header, ProgressStepper, PrimaryButton, DiagnosticData, ConditionEtat } from "./shared";
+import { Header, ProgressStepper, PrimaryButton, DiagnosticData, ConditionEtat, SettingsIcon } from "./shared";
 import { uploadDiagnosticPhoto } from "../../lib/storage";
 
 const etatOptions: {
@@ -203,7 +203,7 @@ export function DiagnosticEtatScreen({
                     fontSize: 18,
                   }}
                 >
-                  {opt.icon}
+                  {opt.val === "usure" ? <SettingsIcon size={20} white={isSelected} /> : opt.icon}
                 </div>
                 <div className="flex-1">
                   <div style={{ fontWeight: 700, fontSize: 16, color: isSelected ? opt.color : "#101010", marginBottom: 2 }}>

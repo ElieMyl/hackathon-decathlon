@@ -36,7 +36,7 @@ export function BrandPanel({ screen }: { screen: Screen }) {
 
       {/* Logo */}
       <div className="relative flex items-center gap-3">
-        <DecathlonLogo size={84} white />
+        <DecathlonLogo size={60} white />
         <div>
           <div style={{ fontWeight: 800, fontSize: 20, letterSpacing: "-0.03em", lineHeight: 1.1 }}>
             Decathlon
