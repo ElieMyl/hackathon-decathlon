@@ -4,6 +4,8 @@ import { useState } from "react";
 
 export type Screen =
   | "accueil"
+  | "dashboard"
+  | "produit"
   | "categorie"
   | "infos"
   | "diag-etat"
@@ -13,7 +15,7 @@ export type Screen =
   | "resultat-refus"
   | "communication";
 
-export type Categorie = "ville" | "vtt" | "enfant" | "route" | "electrique";
+export type Categorie = "ville" | "vtt" | "enfant" | "route" | "electrique" | "gravel";
 export type ConditionEtat = "bon" | "usure" | "endommage";
 export type ConditionComposant = "bon" | "reviser" | "remplacer";
 
@@ -462,6 +464,7 @@ export const categorieLabels: Record<Categorie, string> = {
   enfant: "Vélo enfant",
   route: "Vélo de route",
   electrique: "Vélo électrique",
+  gravel: "Vélo gravel",
 };
 
 export const ageLabels: Record<string, string> = {

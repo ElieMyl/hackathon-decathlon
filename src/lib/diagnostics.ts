@@ -1,5 +1,57 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
-import { DiagnosticData, calculateScore, categorieLabels } from "../app/components/shared";
+import { DiagnosticData, defaultDiagnostic, calculateScore, categorieLabels, Categorie, ConditionEtat, ComposantsState } from "../app/components/shared";
+
+export interface DiagnosticRow {
+  id: string;
+  created_at: string;
+  vendeur: string | null;
+  client_email: string | null;
+  categorie: string | null;
+  marque: string | null;
+  modele: string | null;
+  age: string | null;
+  prix_achat: number | null;
+  etat_general: string | null;
+  composants: Partial<ComposantsState> | null;
+  score: number | null;
+  prix_ref: number | null;
+  cout_remise: number | null;
+  prix_final: number | null;
+  decision: string | null;
+  photo_url: string | null;
+}
+
+/** Récupère les diagnostics récents (pour le tableau de bord). [] si Supabase non configuré. */
+export async function fetchRecentDiagnostics(limit = 12): Promise<DiagnosticRow[]> {
+  if (!isSupabaseConfigured) return [];
+  const { data, error } = await supabase
+    .from("diagnostics")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error || !data) {
+    console.warn("[diagnostics] fetchRecent:", error?.message);
+    return [];
+  }
+  return data as DiagnosticRow[];
+}
+
+/** Reconvertit une ligne de la base en données de formulaire (pour pré-remplir). */
+export function rowToDiagnosticData(row: DiagnosticRow): DiagnosticData {
+  const catEntry = Object.entries(categorieLabels).find(([, v]) => v === row.categorie);
+  return {
+    vendeur: row.vendeur ?? "",
+    categorie: (catEntry?.[0] as Categorie) ?? null,
+    marque: row.marque ?? "",
+    modele: row.modele ?? "",
+    age: row.age ?? "",
+    prixAchat: row.prix_achat != null ? String(row.prix_achat) : "",
+    etatGeneral: (row.etat_general as ConditionEtat) ?? null,
+    composants: { ...defaultDiagnostic.composants, ...(row.composants ?? {}) },
+    photoUrl: row.photo_url ?? "",
+    clientEmail: row.client_email ?? "",
+  };
+}
 
 /**
  * Enregistre un diagnostic terminé dans la table `diagnostics`.

@@ -7,88 +7,17 @@ interface CategoryOption {
   description: string;
 }
 
+const bikeImg = (src: string) => (
+  <img src={src} alt="" style={{ width: "100%", height: 72, objectFit: "contain" }} />
+);
+
 const categories: CategoryOption[] = [
-  {
-    id: "ville",
-    label: "Vélo de ville",
-    description: "Usage quotidien, panier, garde-boue",
-    icon: (
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <circle cx="10" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <circle cx="34" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <path d="M10 32 L18 16 L28 16 L34 32" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M18 16 L10 32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M24 16 L34 32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <rect x="14" y="10" width="14" height="4" rx="2" fill="currentColor" opacity="0.2" />
-        <line x1="22" y1="14" x2="22" y2="17" stroke="currentColor" strokeWidth="2" />
-        <line x1="28" y1="16" x2="28" y2="10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        <line x1="24" y1="10" x2="32" y2="10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: "vtt",
-    label: "VTT",
-    description: "Tout-terrain, suspension, robuste",
-    icon: (
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <circle cx="10" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <circle cx="34" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <path d="M10 32 L20 14 L30 14 L34 32" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M20 14 L10 32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <line x1="30" y1="14" x2="30" y2="8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        <line x1="26" y1="8" x2="34" y2="8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M28 22 Q30 26 30 30" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
-      </svg>
-    ),
-  },
-  {
-    id: "enfant",
-    label: "Vélo enfant",
-    description: "Petite taille, jusqu'à 20 pouces",
-    icon: (
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <circle cx="12" cy="30" r="6" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <circle cx="32" cy="30" r="6" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <path d="M12 30 L20 18 L28 18 L32 30" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M20 18 L12 30" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="22" cy="12" r="4" stroke="currentColor" strokeWidth="2" fill="none" />
-        <path d="M22 16 L22 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: "route",
-    label: "Vélo de route",
-    description: "Cadre léger, pneus fins, performance",
-    icon: (
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <circle cx="9" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <circle cx="35" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <path d="M9 32 L20 15 L31 15 L35 32" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M20 15 L9 32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M25 15 L35 32" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="31" y1="15" x2="31" y2="8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M26 8 Q31 8 36 10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-      </svg>
-    ),
-  },
-  {
-    id: "electrique",
-    label: "Vélo électrique",
-    description: "VAE, assistance électrique",
-    icon: (
-      <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-        <circle cx="10" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <circle cx="34" cy="32" r="7" stroke="currentColor" strokeWidth="2.5" fill="none" />
-        <path d="M10 32 L18 16 L28 16 L34 32" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M18 16 L10 32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M24 16 L34 32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M20 10 L24 6 L22 12 L26 12 L22 16 L24 10 Z" fill="currentColor" opacity="0.8" />
-        <rect x="14" y="24" width="12" height="5" rx="2" stroke="currentColor" strokeWidth="1.5" fill="none" />
-      </svg>
-    ),
-  },
+  { id: "ville", label: "Vélo de ville", description: "Usage quotidien, panier, garde-boue", icon: bikeImg("/bike/city.png") },
+  { id: "vtt", label: "VTT", description: "Tout-terrain, suspension, robuste", icon: bikeImg("/bike/vtt.png") },
+  { id: "enfant", label: "Vélo enfant", description: "Petite taille, jusqu'à 20 pouces", icon: bikeImg("/bike/child.png") },
+  { id: "route", label: "Vélo de route", description: "Cadre léger, pneus fins, performance", icon: bikeImg("/bike/road.png") },
+  { id: "electrique", label: "Vélo électrique", description: "VAE, assistance électrique", icon: bikeImg("/bike/electric.png") },
+  { id: "gravel", label: "Vélo gravel", description: "Polyvalent, route et chemins", icon: bikeImg("/bike/gravel.png") },
 ];
 
 export function CategorieScreen({
@@ -130,7 +59,7 @@ export function CategorieScreen({
                 minHeight: 130,
               }}
             >
-              <div style={{ color: isSelected ? "#3643BA" : "#6B7280" }}>{cat.icon}</div>
+              <div className="w-full">{cat.icon}</div>
               <div
                 style={{
                   fontWeight: 700,

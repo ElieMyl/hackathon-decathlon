@@ -10,6 +10,8 @@ import { ResultatAccepteScreen } from "./components/ResultatAccepteScreen";
 import { ResultatRefusScreen } from "./components/ResultatRefusScreen";
 import { CommunicationClientScreen } from "./components/CommunicationClientScreen";
 import { BrandPanel } from "./components/BrandPanel";
+import { DashboardScreen } from "./components/DashboardScreen";
+import { ProduitScreen } from "./components/ProduitScreen";
 import { saveDiagnostic } from "../lib/diagnostics";
 
 const STORAGE_KEY = "decathlon-diagnostic-v1";
@@ -88,10 +90,22 @@ export default function App() {
     setCanResume(false);
   };
 
-  const handleStart = () => {
+  // « Démarrer le diagnostic » → tableau de bord atelier
+  const handleStart = () => goTo("dashboard");
+
+  // « Nouveau diagnostic » depuis le tableau de bord → choix de l'univers produit
+  const handleNewDiagnostic = () => {
     clearSession();
     setData(defaultDiagnostic);
-    goTo("categorie");
+    setDiagId(null);
+    goTo("produit");
+  };
+
+  // Ouvrir un diagnostic enregistré → on pré-remplit le parcours et on va au récap
+  const handleOpenDiagnostic = (d: DiagnosticData) => {
+    setData(d);
+    setDiagId(null);
+    goTo("recap");
   };
 
   const handleResume = () => {
@@ -160,12 +174,20 @@ export default function App() {
           <AccueilScreen canResume={canResume} onStart={handleStart} onResume={handleResume} />
         )}
 
+        {screen === "dashboard" && (
+          <DashboardScreen onNew={handleNewDiagnostic} onOpen={handleOpenDiagnostic} />
+        )}
+
+        {screen === "produit" && (
+          <ProduitScreen onBack={() => goTo("dashboard")} onVelo={() => goTo("categorie")} />
+        )}
+
         {screen === "categorie" && (
           <CategorieScreen
             data={data}
             onUpdate={update}
             onNext={() => goTo("infos")}
-            onBack={() => goTo("accueil")}
+            onBack={() => goTo("produit")}
           />
         )}
 
