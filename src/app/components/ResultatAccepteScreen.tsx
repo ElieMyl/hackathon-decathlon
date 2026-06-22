@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Header, ProgressStepper, PrimaryButton, SecondaryButton, ScoreGauge, PriceBreakdown, DiagnosticData, calculateScore, categorieLabels, ageLabels, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant } from "./shared";
+import { Header, ProgressStepper, PrimaryButton, SecondaryButton, ScoreGauge, PriceBreakdown, DiagnosticData, calculateScore, getCoutRemiseItems, categorieLabels, ageLabels, etatLabels, composantLabels, composantStatusLabels, ComposantsState, ConditionComposant } from "./shared";
 
 export function ResultatAccepteScreen({
   data,
@@ -71,7 +71,7 @@ export function ResultatAccepteScreen({
         </div>
 
         {/* Price breakdown */}
-        <PriceBreakdown prixAchat={parseFloat(data.prixAchat) || undefined} ageFactor={ageFactor} prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} />
+        <PriceBreakdown prixAchat={parseFloat(data.prixAchat) || undefined} ageFactor={ageFactor} prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} remiseItems={getCoutRemiseItems(data)} />
 
         {/* Explication repliable : on n'affiche que l'icône, la carte jaillit au clic */}
         {!showCalc && (

@@ -83,42 +83,8 @@ export function DiagnosticEtatScreen({
             Évaluez l'état général du cadre
           </p>
           <p style={{ fontSize: 14, color: "#6B7280", lineHeight: 1.5 }}>
-            Inspectez visuellement le cadre et comparez avec les exemples ci-dessous.
+            Inspectez visuellement le cadre pour évaluer son état général.
           </p>
-        </div>
-
-        {/* Reference photos block */}
-        <div
-          className="rounded-2xl overflow-hidden"
-          style={{ border: "1.5px solid #E0E0E0", background: "white" }}
-        >
-          <div
-            className="px-4 py-2.5 border-b border-[#E0E0E0]"
-            style={{ background: "#F4F5F7" }}
-          >
-            <span style={{ fontWeight: 700, fontSize: 13, color: "#101010" }}>
-              📷 Photos de référence
-            </span>
-          </div>
-          <div className="grid grid-cols-3 divide-x divide-[#E0E0E0]">
-            {etatOptions.map((opt) => (
-              <div key={opt.val} className="flex flex-col">
-                {/* Mock photo */}
-                <div
-                  className="flex items-center justify-center"
-                  style={{ background: opt.bg, height: 72 }}
-                >
-                  <FrameIllustration condition={opt.val} color={opt.color} />
-                </div>
-                <div
-                  className="px-2 py-2 text-center"
-                  style={{ background: opt.bg, borderTop: `2px solid ${opt.border}` }}
-                >
-                  <div style={{ fontWeight: 700, fontSize: 11, color: opt.color }}>{opt.label}</div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* Photo capture réelle (ouvre l'appareil photo sur mobile) */}
@@ -171,7 +137,7 @@ export function DiagnosticEtatScreen({
                 <circle cx="12" cy="13" r="4" stroke="#3643BA" strokeWidth="2" fill="none" />
               </svg>
             </div>
-            <div className="flex flex-col items-start">
+            <div className="flex flex-col items-start text-left">
               <span style={{ fontWeight: 600, fontSize: 15, color: "#101010" }}>Prendre une photo</span>
               <span style={{ fontSize: 12, color: "#6B7280" }}>Ouvre l'appareil photo — recommandé pour le dossier</span>
             </div>
@@ -250,31 +216,3 @@ export function DiagnosticEtatScreen({
   );
 }
 
-function FrameIllustration({ condition, color }: { condition: ConditionEtat; color: string }) {
-  return (
-    <svg width="52" height="40" viewBox="0 0 52 40" fill="none">
-      {/* Simplified bike frame */}
-      <path
-        d="M8 30 L20 12 L32 12 L44 30"
-        stroke={color}
-        strokeWidth={condition === "endommage" ? 2.5 : 2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-        strokeDasharray={condition === "endommage" ? "4 2" : "none"}
-      />
-      <path d="M20 12 L8 30" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-      {condition === "endommage" && (
-        <path d="M24 18 L28 22" stroke="#E0301E" strokeWidth="3" strokeLinecap="round" />
-      )}
-      {condition === "usure" && (
-        <>
-          <path d="M16 20 L19 22" stroke={color} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-          <path d="M24 16 L27 17" stroke={color} strokeWidth="1.5" strokeLinecap="round" opacity="0.5" />
-        </>
-      )}
-      <circle cx="8" cy="30" r="5" stroke={color} strokeWidth="1.5" fill="none" />
-      <circle cx="44" cy="30" r="5" stroke={color} strokeWidth="1.5" fill="none" />
-    </svg>
-  );
-}

@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import {
   DiagnosticData,
   calculateScore,
+  getCoutRemiseItems,
   categorieLabels,
   anneeAchatLabel,
   etatLabels,
@@ -40,6 +41,7 @@ async function fetchImageAsJpeg(url: string): Promise<{ dataUrl: string; w: numb
 /** Construit le document PDF du compte rendu (sans le sauvegarder). */
 async function buildDiagnosticPdf(data: DiagnosticData): Promise<{ doc: jsPDF; date: string }> {
   const { score, prixRef, coutRemise, prixFinal, accepted } = calculateScore(data);
+  const remiseItems = getCoutRemiseItems(data);
   const decision = accepted
     ? "Reprise acceptée"
     : data.etatGeneral === "endommage"
@@ -88,6 +90,16 @@ async function buildDiagnosticPdf(data: DiagnosticData): Promise<{ doc: jsPDF; d
     doc.text(value || "—", W - M, y, { align: "right" });
     y += 18;
   };
+  // Ligne de détail indentée (ex: « Freins · À réviser  - 10 € »).
+  const subRow = (label: string, value: string) => {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor("#6B7280");
+    doc.text(label, M + 14, y);
+    doc.setTextColor(RED);
+    doc.text(value, W - M, y, { align: "right" });
+    y += 15;
+  };
 
   const date = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
 
@@ -112,6 +124,8 @@ async function buildDiagnosticPdf(data: DiagnosticData): Promise<{ doc: jsPDF; d
   sectionTitle("Estimation");
   row("Prix de référence marché", `${prixRef} €`);
   row("Coûts de remise en état", `- ${coutRemise} €`);
+  remiseItems.forEach((it) => subRow(`${it.label} · ${it.etat}`, `- ${it.cost} €`));
+  if (remiseItems.length > 0) y += 3;
   row("Score d'état", `${score} / 100`);
   y += 6;
   doc.setFont("helvetica", "bold");

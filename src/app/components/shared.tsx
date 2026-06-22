@@ -3,7 +3,6 @@ import { useState } from "react";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type Screen =
-  | "accueil"
   | "dashboard"
   | "produit"
   | "categorie"
@@ -22,10 +21,10 @@ export type ConditionComposant = "bon" | "reviser" | "remplacer";
 
 export interface ComposantsState {
   freins: ConditionComposant | null;
-  pneus: ConditionComposant | null;
   transmission: ConditionComposant | null;
   roues: ConditionComposant | null;
   direction: ConditionComposant | null;
+  etatVisuel: ConditionComposant | null;
 }
 
 export interface DiagnosticData {
@@ -53,10 +52,10 @@ export const defaultDiagnostic: DiagnosticData = {
   etatGeneral: null,
   composants: {
     freins: null,
-    pneus: null,
     transmission: null,
     roues: null,
     direction: null,
+    etatVisuel: null,
   },
   factureUrl: "",
   photos: [],
@@ -95,6 +94,10 @@ export function isVeloTropAncien(year: string): boolean {
   return new Date().getFullYear() - y > 5;
 }
 
+// Barème des coûts de remise en état (source unique : score + détail du calcul).
+export const COUT_ETAT: Record<ConditionEtat, number> = { bon: 0, usure: 15, endommage: 45 };
+export const COUT_COMPOSANT: Record<ConditionComposant, number> = { bon: 0, reviser: 10, remplacer: 25 };
+
 export function calculateScore(data: DiagnosticData): {
   score: number;
   prixRef: number;
@@ -114,22 +117,19 @@ export function calculateScore(data: DiagnosticData): {
   const tooOld = isVeloTropAncien(data.age);
   const prixRef = Math.round(prix * ageFactor);
 
-  const etatMap: Record<ConditionEtat, number> = { bon: 0, usure: 15, endommage: 45 };
-  const compMap: Record<ConditionComposant, number> = { bon: 0, reviser: 10, remplacer: 25 };
-
-  let coutRemise = etatMap[data.etatGeneral ?? "usure"];
+  let coutRemise = COUT_ETAT[data.etatGeneral ?? "usure"];
   const composants = data.composants;
   const compNames = Object.keys(composants) as (keyof ComposantsState)[];
   for (const k of compNames) {
     const v = composants[k];
-    if (v) coutRemise += compMap[v];
+    if (v) coutRemise += COUT_COMPOSANT[v];
   }
 
   const prixFinal = Math.max(0, prixRef - coutRemise);
 
   // Composants à remplacer (libellés lisibles)
   const compLabel: Record<keyof ComposantsState, string> = {
-    freins: "Freins", pneus: "Pneus", transmission: "Transmission", roues: "Roues", direction: "Direction",
+    freins: "Freins", transmission: "Transmission", roues: "Roues", direction: "Direction", etatVisuel: "État visuel",
   };
   const aRemplacer = compNames.filter((k) => composants[k] === "remplacer");
 
@@ -352,14 +352,21 @@ export function StatusBadge({ status, large = false }: { status: StatusType; lar
 export function ThreeStateSelector({
   value,
   onChange,
+  labels,
+  reviserIcon,
 }: {
   value: ConditionComposant | null;
   onChange: (v: ConditionComposant) => void;
+  /** Libellés personnalisés (ex: Propre / Traces résiduelles / Sale). */
+  labels?: { bon: string; reviser: string; remplacer: string };
+  /** Icône SVG (blanche) remplaçant l'engrenage de l'état intermédiaire. */
+  reviserIcon?: string;
 }) {
+  const L = labels ?? { bon: "Bon", reviser: "Réviser", remplacer: "Remplacer" };
   const options: { val: ConditionComposant; label: string; icon: string; active: string; inactive: string; textActive: string }[] = [
-    { val: "bon", label: "Bon", icon: "✓", active: "#1FA305", inactive: "#E0E0E0", textActive: "white" },
-    { val: "reviser", label: "Réviser", icon: "⚙", active: "#F5A623", inactive: "#E0E0E0", textActive: "white" },
-    { val: "remplacer", label: "Remplacer", icon: "✕", active: "#E0301E", inactive: "#E0E0E0", textActive: "white" },
+    { val: "bon", label: L.bon, icon: "✓", active: "#1FA305", inactive: "#E0E0E0", textActive: "white" },
+    { val: "reviser", label: L.reviser, icon: "⚙", active: "#F5A623", inactive: "#E0E0E0", textActive: "white" },
+    { val: "remplacer", label: L.remplacer, icon: "✕", active: "#E0301E", inactive: "#E0E0E0", textActive: "white" },
   ];
 
   return (
@@ -379,7 +386,20 @@ export function ThreeStateSelector({
             }}
           >
             {opt.val === "reviser" ? (
-              <SettingsIcon size={18} white={isActive} />
+              reviserIcon ? (
+                <img
+                  src={reviserIcon}
+                  alt=""
+                  style={{
+                    width: 18,
+                    height: 18,
+                    objectFit: "contain",
+                    filter: isActive ? "brightness(0) invert(1)" : "brightness(0) invert(0.45)",
+                  }}
+                />
+              ) : (
+                <SettingsIcon size={18} white={isActive} />
+              )
             ) : (
               <span style={{ fontWeight: 700, fontSize: 16 }}>{opt.icon}</span>
             )}
@@ -492,10 +512,10 @@ export const etatLabels: Record<ConditionEtat, string> = {
 
 export const composantLabels: Record<keyof ComposantsState, string> = {
   freins: "Freins",
-  pneus: "Pneus",
   transmission: "Transmission / Chaîne",
   roues: "Roues",
   direction: "Direction",
+  etatVisuel: "État visuel",
 };
 
 export const composantStatusLabels: Record<ConditionComposant, string> = {
@@ -503,6 +523,39 @@ export const composantStatusLabels: Record<ConditionComposant, string> = {
   reviser: "À réviser",
   remplacer: "À remplacer",
 };
+
+// ─── Détail des coûts de remise en état ───────────────────────────────────────
+
+export interface CoutRemiseItem {
+  /** Élément concerné (ex: « Freins », « Cadre général »). */
+  label: string;
+  /** État évalué (ex: « À réviser »). */
+  etat: string;
+  /** Coût de remise en état en euros. */
+  cost: number;
+}
+
+/**
+ * Détaille le coût total de remise en état, ligne par ligne (cadre + chaque
+ * composant ayant un coût). Utilisé pour le détail du calcul (écran + PDF).
+ */
+export function getCoutRemiseItems(data: DiagnosticData): CoutRemiseItem[] {
+  const items: CoutRemiseItem[] = [];
+
+  const etat = data.etatGeneral ?? "usure";
+  if (COUT_ETAT[etat] > 0) {
+    items.push({ label: "Cadre général", etat: etatLabels[etat], cost: COUT_ETAT[etat] });
+  }
+
+  (Object.keys(data.composants) as (keyof ComposantsState)[]).forEach((k) => {
+    const v = data.composants[k];
+    if (v && COUT_COMPOSANT[v] > 0) {
+      items.push({ label: composantLabels[k], etat: composantStatusLabels[v], cost: COUT_COMPOSANT[v] });
+    }
+  });
+
+  return items;
+}
 
 // ─── Price breakdown card ─────────────────────────────────────────────────────
 
@@ -512,12 +565,15 @@ export function PriceBreakdown({
   prixRef,
   coutRemise,
   prixFinal,
+  remiseItems,
 }: {
   prixAchat?: number;
   ageFactor?: number;
   prixRef: number;
   coutRemise: number;
   prixFinal: number;
+  /** Détail ligne par ligne des coûts de remise en état (cadre + composants). */
+  remiseItems?: CoutRemiseItem[];
 }) {
   const decote = ageFactor != null ? Math.round((1 - ageFactor) * 100) : null;
   return (
@@ -546,6 +602,18 @@ export function PriceBreakdown({
           <span style={{ fontSize: 15, color: "#E0301E" }}>− Coûts de remise en état</span>
           <span style={{ fontWeight: 700, fontSize: 15, color: "#E0301E" }}>−{coutRemise} €</span>
         </div>
+        {remiseItems && remiseItems.length > 0 && (
+          <div className="space-y-1.5 pl-3" style={{ borderLeft: "2px solid #F4D5D1" }}>
+            {remiseItems.map((it, i) => (
+              <div key={i} className="flex items-center justify-between">
+                <span style={{ fontSize: 13, color: "#6B7280" }}>
+                  {it.label} <span style={{ color: "#9CA3AF" }}>· {it.etat}</span>
+                </span>
+                <span style={{ fontWeight: 600, fontSize: 13, color: "#E0301E" }}>−{it.cost} €</span>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="h-px bg-[#E0E0E0]" />
         <div className="flex items-center justify-between">
           <span style={{ fontWeight: 700, fontSize: 17, color: "#101010" }}>Prix proposé</span>

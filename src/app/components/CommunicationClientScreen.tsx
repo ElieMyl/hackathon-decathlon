@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Header, PrimaryButton, SecondaryButton, ScoreGauge, PriceBreakdown, DiagnosticData, calculateScore, DecathlonLogo, categorieLabels, anneeAchatLabel, composantLabels, composantStatusLabels, ComposantsState } from "./shared";
+import { Header, PrimaryButton, SecondaryButton, ScoreGauge, PriceBreakdown, DiagnosticData, calculateScore, getCoutRemiseItems, DecathlonLogo, categorieLabels, anneeAchatLabel, composantLabels, composantStatusLabels, ComposantsState } from "./shared";
 import { setClientEmail } from "../../lib/diagnostics";
 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -151,7 +151,7 @@ export function CommunicationClientScreen({
               </div>
             </div>
 
-            <PriceBreakdown prixAchat={parseFloat(data.prixAchat) || undefined} ageFactor={ageFactor} prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} />
+            <PriceBreakdown prixAchat={parseFloat(data.prixAchat) || undefined} ageFactor={ageFactor} prixRef={prixRef} coutRemise={coutRemise} prixFinal={prixFinal} remiseItems={getCoutRemiseItems(data)} />
 
             {conditionSummary}
 

@@ -3,8 +3,19 @@ import { Header, ProgressStepper, PrimaryButton, ThreeStateSelector, InfoTooltip
 interface ComponentRow {
   key: keyof ComposantsState;
   label: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   tooltip: string;
+  /**
+   * Icône SVG (blanche) gérée selon l'état : goutte blanche sur boîte colorée
+   * une fois évalué, goutte grise sur boîte blanche tant que non évalué.
+   */
+  iconSrc?: string;
+  /** Boîte d'icône remplie de la couleur d'état une fois évalué. */
+  filledIconBox?: boolean;
+  /** Libellés personnalisés du sélecteur (ex: Propre / Traces résiduelles / Sale). */
+  selectorLabels?: { bon: string; reviser: string; remplacer: string };
+  /** Icône SVG remplaçant l'engrenage de l'état intermédiaire du sélecteur. */
+  reviserIcon?: string;
 }
 
 const rows: ComponentRow[] = [
@@ -13,12 +24,6 @@ const rows: ComponentRow[] = [
     label: "Freins",
     icon: <img src="/frein-a-disque.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
     tooltip: "Vérifiez les plaquettes de frein, les câbles et les leviers. Testez la puissance de freinage en appuyant fort sur le levier. Un bon frein doit bloquer la roue avant d'arriver au guidon.",
-  },
-  {
-    key: "pneus",
-    label: "Pneus",
-    icon: <img src="/tire.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
-    tooltip: "Vérifiez la profondeur des rainures (min. 1mm), l'absence de coupures ou de hernies. Gonflez à la bonne pression et vérifiez l'absence de fuite. Regardez l'usure latérale des flancs.",
   },
   {
     key: "transmission",
@@ -37,6 +42,15 @@ const rows: ComponentRow[] = [
     label: "Direction",
     icon: <img src="/handlebar.png" alt="" style={{ width: 26, height: 26, objectFit: "contain" }} />,
     tooltip: "Maintenez le vélo par le cadre et tournez le guidon : il doit tourner librement sans jeu ni accroc. Vérifiez le boîtier de direction (poussez le guidon en avant/arrière). Aucun craquement ne doit se produire.",
+  },
+  {
+    key: "etatVisuel",
+    label: "État visuel",
+    iconSrc: "/dropWater.svg",
+    tooltip: "Évaluez la propreté générale du vélo (cadre, transmission, jantes). Propre = aucune trace. Traces résiduelles = salissures légères nettoyables. Sale = encrassement important nécessitant un nettoyage complet.",
+    filledIconBox: true,
+    selectorLabels: { bon: "Propre", reviser: "Traces résiduelles", remplacer: "Sale" },
+    reviserIcon: "/waves.svg",
   },
 ];
 
@@ -116,12 +130,30 @@ export function DiagnosticComposantsScreen({
                 <div className="flex items-center gap-3 mb-3">
                   <div
                     className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
-                    style={{
-                      background: "#FFFFFF",
-                      border: `1.5px solid ${isCompleted ? borderColor : "#E0E0E0"}`,
-                    }}
+                    style={
+                      row.filledIconBox && isCompleted
+                        ? { background: borderColor, border: "none" }
+                        : {
+                            background: "#FFFFFF",
+                            border: `1.5px solid ${isCompleted ? borderColor : "#E0E0E0"}`,
+                          }
+                    }
                   >
-                    {row.icon}
+                    {row.iconSrc ? (
+                      <img
+                        src={row.iconSrc}
+                        alt=""
+                        style={{
+                          width: 22,
+                          height: 22,
+                          objectFit: "contain",
+                          // goutte blanche sur boîte colorée (évalué), grise sur boîte blanche (non évalué)
+                          filter: isCompleted ? "none" : "brightness(0) invert(0.62)",
+                        }}
+                      />
+                    ) : (
+                      row.icon
+                    )}
                   </div>
                   <div className="flex-1">
                     <div style={{ fontWeight: 700, fontSize: 16, color: "#101010" }}>{row.label}</div>
@@ -144,6 +176,8 @@ export function DiagnosticComposantsScreen({
                 <ThreeStateSelector
                   value={val}
                   onChange={(v) => updateComposant(row.key, v)}
+                  labels={row.selectorLabels}
+                  reviserIcon={row.reviserIcon}
                 />
               </div>
             );
