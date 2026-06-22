@@ -69,7 +69,7 @@ export function DiagnosticComposantsScreen({
 
       {/* Progression collante en haut pendant le scroll de la liste */}
       <div className="sticky top-0 z-20">
-        <ProgressStepper current={3} total={5} label="Étape 3 sur 5 — Composants" />
+        <ProgressStepper current={4} total={5} label="Étape 4 sur 5 — Composants" />
 
         {/* Mini progress indicator */}
         <div className="px-4 py-3 bg-white border-b border-[#E0E0E0] flex items-center gap-3">

@@ -8,6 +8,7 @@ export type Screen =
   | "produit"
   | "categorie"
   | "infos"
+  | "facture"
   | "diag-etat"
   | "diag-composants"
   | "recap"
@@ -36,6 +37,8 @@ export interface DiagnosticData {
   prixAchat: string;
   etatGeneral: ConditionEtat | null;
   composants: ComposantsState;
+  factureUrl: string;
+  photos: string[];
   photoUrl: string;
   clientEmail: string;
 }
@@ -55,6 +58,8 @@ export const defaultDiagnostic: DiagnosticData = {
     roues: null,
     direction: null,
   },
+  factureUrl: "",
+  photos: [],
   photoUrl: "",
   clientEmail: "",
 };
@@ -97,8 +102,10 @@ export function calculateScore(data: DiagnosticData): {
   prixFinal: number;
   ageFactor: number;
   accepted: boolean;
+  pending: boolean;
   blocked: boolean;
   tooOld: boolean;
+  hasFacture: boolean;
   reasons: string[];
 } {
   const prix = parseFloat(data.prixAchat) || 300;
@@ -132,12 +139,14 @@ export function calculateScore(data: DiagnosticData): {
   for (const k of aRemplacer) reasons.push(`${compLabel[k]} à remplacer`);
 
   const score = Math.max(0, Math.min(100, Math.round(100 - (coutRemise / Math.max(prixRef, 1)) * 100)));
-  // Refus immédiat (non négociable) si cadre endommagé OU vélo trop ancien
+  // Refus UNIQUEMENT si cadre endommagé OU vélo de plus de 5 ans.
   const blocked = data.etatGeneral === "endommage" || tooOld;
-  // Reprise conditionnelle si au moins un composant est à remplacer, ou si le prix tombe sous le seuil
-  const accepted = !blocked && aRemplacer.length === 0 && prixFinal >= 20;
+  const hasFacture = !!data.factureUrl;
+  // Reprise validée seulement avec la facture. Sans facture : dossier "en attente de facture".
+  const accepted = !blocked && hasFacture;
+  const pending = !blocked && !hasFacture;
 
-  return { score, prixRef, coutRemise, prixFinal, ageFactor, accepted, blocked, tooOld, reasons };
+  return { score, prixRef, coutRemise, prixFinal, ageFactor, accepted, pending, blocked, tooOld, hasFacture, reasons };
 }
 
 // ─── UI Primitives ─────────────────────────────────────────────────────────────

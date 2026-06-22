@@ -33,55 +33,29 @@ export function ResultatRefusScreen({
   onBack: () => void;
   onRestart: () => void;
 }) {
-  const { reasons, blocked, tooOld } = calculateScore(data);
-  const isConditional = !blocked; // refus ferme si cadre endommagé OU vélo trop ancien
-
-  const badComposants = (Object.keys(data.composants) as (keyof ComposantsState)[]).filter(
-    (k) => data.composants[k] === "remplacer"
-  );
+  const { reasons, tooOld } = calculateScore(data);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F4F5F7]">
       <Header title="Résultat de l'estimation" onBack={onBack} />
 
       <div className="flex-1 px-4 py-4 overflow-y-auto space-y-4">
-        {/* Decision card */}
+        {/* Decision card — reprise non possible */}
         <div
           className="rounded-2xl p-5 flex flex-col items-center gap-3 text-center"
-          style={{
-            background: isConditional ? "#FEF3E2" : "#FCECEA",
-            border: `2px solid ${isConditional ? "#F5A623" : "#E0301E"}`,
-          }}
+          style={{ background: "#FCECEA", border: "2px solid #E0301E" }}
         >
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center"
-            style={{ background: isConditional ? "#F5A623" : "#E0301E" }}
-          >
-            {isConditional ? (
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              </svg>
-            ) : (
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                <path d="M18 6L6 18M6 6l12 12" stroke="white" strokeWidth="3" strokeLinecap="round" />
-              </svg>
-            )}
+          <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background: "#E0301E" }}>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6l12 12" stroke="white" strokeWidth="3" strokeLinecap="round" />
+            </svg>
           </div>
           <div>
-            <div
-              style={{
-                fontWeight: 800,
-                fontSize: 22,
-                color: isConditional ? "#F5A623" : "#E0301E",
-                letterSpacing: "-0.02em",
-              }}
-            >
-              {isConditional ? "Reprise conditionnelle" : "Reprise non possible"}
+            <div style={{ fontWeight: 800, fontSize: 22, color: "#E0301E", letterSpacing: "-0.02em" }}>
+              Reprise non possible
             </div>
             <div style={{ fontSize: 14, color: "#101010", marginTop: 4, opacity: 0.8 }}>
-              {isConditional
-                ? "Ce vélo nécessite des travaux avant d'être repris"
-                : "Ce vélo ne peut pas être intégré au programme Seconde Vie dans son état actuel"}
+              Ce vélo ne peut pas être intégré au programme Seconde Vie dans son état actuel
             </div>
           </div>
         </div>
@@ -111,15 +85,6 @@ export function ResultatRefusScreen({
                   severity="critique"
                 />
               )}
-              {badComposants.map((k) => (
-                <ReasonItem
-                  key={k}
-                  icon="🔴"
-                  title={`${composantLabels[k]} à remplacer`}
-                  description={`Le composant "${composantLabels[k]}" est en mauvais état et nécessite un remplacement complet.`}
-                  severity="important"
-                />
-              ))}
             </div>
           </div>
         )}
@@ -177,11 +142,6 @@ export function ResultatRefusScreen({
       </div>
 
       <div className="px-4 pb-8 pt-4 border-t border-[#E0E0E0] bg-[#F4F5F7] space-y-3">
-        {isConditional && (
-          <PrimaryButton onClick={onBack}>
-            Reprendre après réparation
-          </PrimaryButton>
-        )}
         <SecondaryButton onClick={onRestart}>
           Nouveau diagnostic
         </SecondaryButton>

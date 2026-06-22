@@ -13,7 +13,7 @@ function timeAgo(iso: string): string {
 
 const decisionLabel: Record<string, string> = {
   accepte: "Reprise acceptée",
-  conditionnel: "Reprise conditionnelle",
+  en_attente_facture: "En attente de facture",
   refuse: "Reprise refusée",
 };
 

@@ -13,6 +13,8 @@ export interface DiagnosticRow {
   prix_achat: number | null;
   etat_general: string | null;
   composants: Partial<ComposantsState> | null;
+  facture_url: string | null;
+  photos: string[] | null;
   score: number | null;
   prix_ref: number | null;
   cout_remise: number | null;
@@ -48,6 +50,8 @@ export function rowToDiagnosticData(row: DiagnosticRow): DiagnosticData {
     prixAchat: row.prix_achat != null ? String(row.prix_achat) : "",
     etatGeneral: (row.etat_general as ConditionEtat) ?? null,
     composants: { ...defaultDiagnostic.composants, ...(row.composants ?? {}) },
+    factureUrl: row.facture_url ?? "",
+    photos: row.photos ?? [],
     photoUrl: row.photo_url ?? "",
     clientEmail: row.client_email ?? "",
   };
@@ -61,8 +65,8 @@ export function rowToDiagnosticData(row: DiagnosticRow): DiagnosticData {
 export async function saveDiagnostic(data: DiagnosticData): Promise<string | null> {
   if (!isSupabaseConfigured) return null;
 
-  const { score, prixRef, coutRemise, prixFinal, accepted } = calculateScore(data);
-  const decision = accepted ? "accepte" : data.etatGeneral === "endommage" ? "refuse" : "conditionnel";
+  const { score, prixRef, coutRemise, prixFinal, accepted, pending } = calculateScore(data);
+  const decision = accepted ? "accepte" : pending ? "en_attente_facture" : "refuse";
 
   const { data: row, error } = await supabase
     .from("diagnostics")
@@ -76,6 +80,8 @@ export async function saveDiagnostic(data: DiagnosticData): Promise<string | nul
       prix_achat: data.prixAchat ? Number(data.prixAchat) : null,
       etat_general: data.etatGeneral,
       composants: data.composants,
+      facture_url: data.factureUrl || null,
+      photos: data.photos ?? [],
       photo_url: data.photoUrl || null,
       score,
       prix_ref: prixRef,

@@ -57,6 +57,8 @@ create policy "update_diag"  on diagnostics for update using (true) with check (
 --  PHOTO du vélo : colonne + bucket de stockage public
 -- ────────────────────────────────────────────────────────────────────────────
 alter table diagnostics add column if not exists photo_url text;
+alter table diagnostics add column if not exists facture_url text;
+alter table diagnostics add column if not exists photos jsonb not null default '[]'::jsonb;
 
 insert into storage.buckets (id, name, public)
 values ('diagnostic-photos', 'diagnostic-photos', true)

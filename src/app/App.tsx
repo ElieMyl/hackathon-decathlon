@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { Screen, DiagnosticData, defaultDiagnostic, calculateScore, isVeloTropAncien } from "./components/shared";
+import { Screen, DiagnosticData, defaultDiagnostic, isVeloTropAncien } from "./components/shared";
 import { AccueilScreen } from "./components/AccueilScreen";
 import { CategorieScreen } from "./components/CategorieScreen";
 import { InfosVeloScreen } from "./components/InfosVeloScreen";
+import { FactureScreen } from "./components/FactureScreen";
 import { DiagnosticEtatScreen } from "./components/DiagnosticEtatScreen";
 import { DiagnosticComposantsScreen } from "./components/DiagnosticComposantsScreen";
 import { RecapitulatifScreen } from "./components/RecapitulatifScreen";
-import { ResultatAccepteScreen } from "./components/ResultatAccepteScreen";
-import { ResultatRefusScreen } from "./components/ResultatRefusScreen";
 import { CommunicationClientScreen } from "./components/CommunicationClientScreen";
 import { BrandPanel } from "./components/BrandPanel";
 import { DashboardScreen } from "./components/DashboardScreen";
@@ -118,20 +117,19 @@ export default function App() {
     }
   };
 
+  // Page de résultat unifiée (accepté ou refusé → même écran « Résumé client »)
   const handleCalculate = () => {
-    const { accepted } = calculateScore(data);
-    // Enregistre le diagnostic en base (no-op si Supabase non configuré)
     saveDiagnostic(data).then(setDiagId);
-    goTo(accepted ? "resultat-accepte" : "resultat-refus");
+    goTo("communication");
   };
 
   // Arrêt anticipé : vélo acheté il y a plus de 5 ans → reprise impossible
   const handleInfosNext = () => {
     if (isVeloTropAncien(data.age)) {
       saveDiagnostic(data).then(setDiagId);
-      goTo("resultat-refus");
+      goTo("communication");
     } else {
-      goTo("diag-etat");
+      goTo("facture");
     }
   };
 
@@ -139,7 +137,7 @@ export default function App() {
   const handleEtatNext = () => {
     if (data.etatGeneral === "endommage") {
       saveDiagnostic(data).then(setDiagId);
-      goTo("resultat-refus");
+      goTo("communication");
     } else {
       goTo("diag-composants");
     }
@@ -200,12 +198,21 @@ export default function App() {
           />
         )}
 
+        {screen === "facture" && (
+          <FactureScreen
+            data={data}
+            onUpdate={update}
+            onNext={() => goTo("diag-etat")}
+            onBack={() => goTo("infos")}
+          />
+        )}
+
         {screen === "diag-etat" && (
           <DiagnosticEtatScreen
             data={data}
             onUpdate={update}
             onNext={handleEtatNext}
-            onBack={() => goTo("infos")}
+            onBack={() => goTo("facture")}
           />
         )}
 
@@ -227,25 +234,12 @@ export default function App() {
           />
         )}
 
-        {screen === "resultat-accepte" && (
-          <ResultatAccepteScreen
-            data={data}
-            onValidate={() => goTo("communication")}
-            onShowCommunication={() => goTo("communication")}
-            onBack={() => goTo("recap")}
-          />
-        )}
-
-        {screen === "resultat-refus" && (
-          <ResultatRefusScreen data={data} onBack={() => goTo("recap")} onRestart={handleRestart} />
-        )}
-
         {screen === "communication" && (
           <CommunicationClientScreen
             data={data}
             onUpdate={update}
             diagnosticId={diagId}
-            onClose={() => goTo("resultat-accepte")}
+            onClose={() => goTo("recap")}
             onRestart={handleRestart}
           />
         )}

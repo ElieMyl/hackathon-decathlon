@@ -53,7 +53,7 @@ export function RecapitulatifScreen({
     <div className="flex flex-col min-h-screen bg-[#F4F5F7]">
       <Header title="Récapitulatif" onBack={onBack} />
       <div className="sticky top-0 z-20">
-        <ProgressStepper current={4} total={5} label="Étape 4 sur 5 — Récapitulatif" />
+        <ProgressStepper current={5} total={5} label="Étape 5 sur 5 — Récapitulatif" />
       </div>
 
       <div className="flex-1 px-4 py-4 overflow-y-auto space-y-3">
